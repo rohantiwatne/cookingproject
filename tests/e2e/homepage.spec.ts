@@ -56,7 +56,8 @@ test("anonymous visitors are redirected from customer routes to sign-in", async 
     page.getByRole("heading", { name: "Welcome back to RasoiGo." }),
   ).toBeVisible();
 
-  await page.goto("/customer/profile");
-
-  await expect(page).toHaveURL(/\/login$/);
+  for (const route of ["/customer/profile", "/customer/addresses"]) {
+    await page.goto(route);
+    await expect(page).toHaveURL(/\/login$/);
+  }
 });

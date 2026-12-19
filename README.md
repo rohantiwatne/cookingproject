@@ -4,7 +4,7 @@
 
 RasoiGo is a Pune-focused home-cook booking marketplace foundation. Customers provide groceries; professional cooks prepare meals in the customer's home. This is not a food delivery service.
 
-Phase 1 establishes the responsive website, local-first development environment, Supabase/PostgreSQL migrations and seed data, and CI checks. Customer email/password registration and sign-in are available when local Supabase is running; customer portal routes require a signed-in customer and include sign-out. Customers can update their profile name; email changes and booking/recurring service, cook assignment, payments, and mobile apps are not implemented yet.
+Phase 1 establishes the responsive website, local-first development environment, Supabase/PostgreSQL migrations and seed data, and CI checks. Customer email/password registration and sign-in are available when local Supabase is running; customer portal routes require a signed-in customer and include sign-out. Customers can update their profile name and manage saved addresses. Email changes and booking/recurring service, cook assignment, payments, and mobile apps are not implemented yet.
 
 ## Windows prerequisites
 

@@ -49,9 +49,56 @@ export type Database = {
         };
         Relationships: [];
       };
+      customer_addresses: {
+        Row: {
+          id: string;
+          user_id: string;
+          label: string;
+          address_line_1: string;
+          address_line_2: string | null;
+          landmark: string | null;
+          city: string;
+          state: string;
+          postal_code: string;
+          is_default: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          label: string;
+          address_line_1: string;
+          address_line_2?: string | null;
+          landmark?: string | null;
+          city: string;
+          state: string;
+          postal_code: string;
+          is_default?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          label?: string;
+          address_line_1?: string;
+          address_line_2?: string | null;
+          landmark?: string | null;
+          city?: string;
+          state?: string;
+          postal_code?: string;
+          is_default?: boolean;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      set_default_customer_address: {
+        Args: { address_id: string };
+        Returns: undefined;
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
