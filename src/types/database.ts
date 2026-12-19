@@ -31,6 +31,24 @@ export type Database = {
         };
         Relationships: [];
       };
+      customer_profiles: {
+        Row: {
+          user_id: string;
+          full_name: string;
+          created_at: string;
+        };
+        Insert: {
+          user_id: string;
+          full_name: string;
+          created_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          full_name?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Check, MapPin } from "lucide-react";
+import { CustomerLoginForm } from "@/components/auth/customer-login-form";
+import { CustomerRegistrationForm } from "@/components/auth/customer-registration-form";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 
@@ -81,21 +83,20 @@ const pages = {
   login: {
     title: "Welcome back to RasoiGo.",
     eyebrow: "Login",
-    description:
-      "Customer and cook sign-in will be connected when authentication is introduced in a later phase.",
+    description: "Sign in to continue to your RasoiGo customer account.",
     points: [
-      "Your account area is being prepared",
-      "Local-first authentication is planned",
-      "No production credentials are needed for this phase",
+      "Use the email and password from your customer registration",
+      "Your account details are stored securely",
+      "Booking features are still being built",
     ],
   },
   register: {
     title: "Let’s find what works for your home.",
     eyebrow: "Get started",
     description:
-      "Customer and cook registration will be connected when authentication is introduced in a later phase.",
+      "Create a RasoiGo customer account to get started. Phone and home details can be added later.",
     points: [
-      "Tell us what kind of cooking support you need",
+      "Create an account with your name and email",
       "Groceries stay in your hands",
       "RasoiGo is starting in Pune",
     ],
@@ -130,6 +131,30 @@ export default async function MarketingPage({
   const page = pages[slug as MarketingSlug];
   if (!page) notFound();
 
+  if (slug === "register") {
+    return (
+      <>
+        <SiteHeader />
+        <main className="mx-auto min-h-[65vh] max-w-7xl px-5 py-12 md:px-8 md:py-20">
+          <CustomerRegistrationForm />
+        </main>
+        <SiteFooter />
+      </>
+    );
+  }
+
+  if (slug === "login") {
+    return (
+      <>
+        <SiteHeader />
+        <main className="mx-auto min-h-[65vh] max-w-7xl px-5 py-12 md:px-8 md:py-20">
+          <CustomerLoginForm />
+        </main>
+        <SiteFooter />
+      </>
+    );
+  }
+
   return (
     <>
       <SiteHeader />
@@ -146,7 +171,7 @@ export default async function MarketingPage({
               {page.description}
             </p>
             <Link
-              href={slug === "become-a-cook" ? "/register" : "/contact"}
+              href="/contact"
               className="bg-primary text-primary-foreground mt-8 inline-flex items-center gap-2 rounded-full px-6 py-4 font-bold"
             >
               {slug === "become-a-cook" ? "Get in touch" : "Talk to us"}{" "}

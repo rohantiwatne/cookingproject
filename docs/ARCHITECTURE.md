@@ -14,7 +14,7 @@ RasoiGo is a website-only Next.js App Router application. Local development is t
 - `src/types/`: shared and database-facing TypeScript types.
 - `supabase/migrations/`: versioned PostgreSQL changes, including RLS and storage policy definitions.
 
-The initial service-area Route Handler is intentionally thin: it delegates to the database repository. Customer, cook, and admin pages are layout shells only; they do not authenticate users or implement bookings, payments, assignments, or other business workflows in Phase 1.
+The initial service-area Route Handler is intentionally thin: it delegates to the database repository. Customer email/password registration and sign-in use Supabase Auth; registration creates a customer profile through a database trigger. Customer routes use Next.js Proxy to refresh and verify sessions, and customers can sign out of the current session from their portal. The customer profile page reads and updates the signed-in customer's name under row-level security; the sign-in email is read-only. Other customer, cook, and admin pages remain layout shells; bookings, payments, assignments, and other business workflows are not implemented in Phase 1.
 
 ## Local services
 

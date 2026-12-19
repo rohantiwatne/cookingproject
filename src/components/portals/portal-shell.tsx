@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { ArrowLeft, CircleUserRound, LayoutDashboard } from "lucide-react";
+import type { ReactNode } from "react";
+import {
+  ArrowLeft,
+  CircleUserRound,
+  LayoutDashboard,
+  LogOut,
+} from "lucide-react";
+import { signOutCustomer } from "@/app/actions/customer-sign-out";
 
 type PortalKind = "customer" | "cook" | "admin";
 
@@ -51,9 +58,11 @@ const descriptions: Record<PortalKind, string> = {
 export function PortalShell({
   kind,
   section,
+  children,
 }: {
   kind: PortalKind;
   section: string;
+  children?: ReactNode;
 }) {
   const title = section
     .replaceAll("-", " ")
@@ -107,6 +116,20 @@ export function PortalShell({
               </Link>
             ))}
           </nav>
+          {kind === "customer" ? (
+            <form
+              action={signOutCustomer}
+              className="border-border mt-4 border-t pt-4"
+            >
+              <button
+                type="submit"
+                className="text-muted-foreground hover:bg-muted hover:text-foreground flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition-colors"
+              >
+                <LogOut size={16} aria-hidden="true" />
+                Sign out
+              </button>
+            </form>
+          ) : null}
         </aside>
         <section
           className="border-border bg-card min-h-[440px] rounded-3xl border p-6 sm:p-10"
@@ -119,18 +142,23 @@ export function PortalShell({
             {title}
           </h1>
           <p className="text-muted-foreground mt-3 max-w-xl leading-relaxed">
-            {descriptions[kind]} This Phase 1 layout is a foundation only;
-            accounts and workflows are intentionally not active yet.
+            {descriptions[kind]}{" "}
+            {kind === "customer"
+              ? "Customer registration and sign-in are available; booking workflows are still being built."
+              : "This Phase 1 layout is a foundation only; accounts and workflows are intentionally not active yet."}
           </p>
-          <div className="border-border bg-background mt-10 rounded-2xl border border-dashed p-6">
-            <p className="font-semibold">
-              Your {title.toLowerCase()} space is ready to shape.
-            </p>
-            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-              This screen is an early layout preview. No booking, payment, or
-              profile information is being stored.
-            </p>
-          </div>
+          {children ?? (
+            <div className="border-border bg-background mt-10 rounded-2xl border border-dashed p-6">
+              <p className="font-semibold">
+                Your {title.toLowerCase()} space is ready to shape.
+              </p>
+              <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+                This screen is an early layout preview and does not show saved
+                account details. Booking and payment features are not active
+                yet.
+              </p>
+            </div>
+          )}
         </section>
       </div>
     </main>

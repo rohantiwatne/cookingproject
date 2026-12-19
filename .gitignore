@@ -11,4 +11,12 @@ test-results/
 !.env.development.example
 .DS_Store
 *.tsbuildinfo
+
+# Local Supabase state
 supabase/.temp/
+supabase/.branches/
+
+# Package manager logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
