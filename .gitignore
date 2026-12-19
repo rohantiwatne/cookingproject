@@ -1,0 +1,40 @@
+# Dependencies
+/node_modules/
+
+# Next.js
+/.next/
+/out/
+
+# Build and coverage output
+/build/
+/dist/
+/coverage/
+
+# Playwright
+/playwright-report/
+/test-results/
+
+# Local environment variables (keep example templates)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Local Supabase state
+/supabase/.branches/
+/supabase/.temp/
+
+# Vercel
+/.vercel/
+
+# Package-manager logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Operating-system files
+.DS_Store
+Thumbs.db
