@@ -114,6 +114,12 @@ describe("customerBookingMenuSelectionSchema", () => {
   it("rejects malformed or repeated item IDs", () => {
     expect(
       customerBookingMenuSelectionSchema.safeParse({
+        dishIds: [],
+        extraIds: [],
+      }).success,
+    ).toBe(false);
+    expect(
+      customerBookingMenuSelectionSchema.safeParse({
         dishIds: ["not-a-uuid"],
         extraIds: [],
       }).success,

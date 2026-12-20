@@ -12,9 +12,15 @@ export const metadata: Metadata = {
     "Choose dishes and optional extras for your RasoiGo home-cooking booking.",
 };
 
-export default async function CustomerMenuPage() {
+export default async function CustomerMenuPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
   const { supabase } = await requireCustomerSession();
   const meals = await listFoodCatalogue(supabase);
+  const menuSelectionRequired = params["select-menu"] === "required";
 
   return (
     <main className="bg-background min-h-screen">
@@ -49,6 +55,15 @@ export default async function CustomerMenuPage() {
         </div>
       </header>
 
+      {menuSelectionRequired && (
+        <div
+          role="status"
+          className="border-border bg-muted mx-auto mt-5 max-w-3xl rounded-xl border px-4 py-3 text-sm"
+        >
+          <span className="font-semibold">Choose your menu first.</span> Select
+          at least one dish or extra before continuing to booking details.
+        </div>
+      )}
       <FoodCatalogueBrowser meals={meals} bookingActions />
     </main>
   );

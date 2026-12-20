@@ -146,10 +146,15 @@ const uniqueUuidArraySchema = z
     message: "Choose each menu item only once.",
   });
 
-export const customerBookingMenuSelectionSchema = z.object({
-  dishIds: uniqueUuidArraySchema,
-  extraIds: uniqueUuidArraySchema,
-});
+export const customerBookingMenuSelectionSchema = z
+  .object({
+    dishIds: uniqueUuidArraySchema,
+    extraIds: uniqueUuidArraySchema,
+  })
+  .refine(({ dishIds, extraIds }) => dishIds.length + extraIds.length > 0, {
+    message: "Choose at least one dish or extra before creating a booking.",
+    path: ["dishIds"],
+  });
 
 const bookingMenuItemSnapshotSchema = z.discriminatedUnion("kind", [
   z.object({

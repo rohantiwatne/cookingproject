@@ -88,9 +88,9 @@ export async function searchAvailableCooks(
     cooks: data
       .filter((cook) => !eligibleCookIds || eligibleCookIds.has(cook.id))
       .map(({ id, display_name, supported_cuisines }) => ({
-      id,
-      display_name,
-      supported_cuisines,
+        id,
+        display_name,
+        supported_cuisines,
       })),
   };
 }
@@ -307,9 +307,9 @@ export async function searchCooksForReschedule(
       editable.booking.selected_items,
     ).then((cooks) =>
       cooks.map(({ id, display_name, supported_cuisines }) => ({
-      id,
-      display_name,
-      supported_cuisines,
+        id,
+        display_name,
+        supported_cuisines,
       })),
     ),
     currentCookId: editable.booking.cook_id,
@@ -350,9 +350,7 @@ async function filterCooksForMenu(
     });
   }
 
-  const capableIds = new Set(
-    capabilityResult.data.map((cook) => cook.id),
-  );
+  const capableIds = new Set(capabilityResult.data.map((cook) => cook.id));
   return cooks.filter((cook) => capableIds.has(cook.id));
 }
 
@@ -429,6 +427,7 @@ export async function createCustomerBooking(
   ) {
     return {
       error:
+        parsedMenuSelection.error?.issues[0]?.message ??
         "Check your booking details, menu selections, and assignment choice.",
     };
   }

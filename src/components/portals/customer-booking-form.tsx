@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState, useTransition, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarDays, ChefHat, CircleCheck, LoaderCircle } from "lucide-react";
 import {
   createCustomerBooking,
-  searchApprovedCooksForAddress,
   searchAvailableCooks,
   type AvailableCookOption,
 } from "@/app/actions/customer-bookings";
@@ -50,16 +49,7 @@ export function CustomerBookingForm({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [isLocationPending, startLocationTransition] = useTransition();
   const [addressId, setAddressId] = useState(addresses[0]?.id ?? "");
-  const [locationCooks, setLocationCooks] = useState<{
-    addressId: string;
-    cooks: AvailableCookOption[];
-  } | null>(null);
-  const [locationError, setLocationError] = useState<{
-    addressId: string;
-    message: string;
-  } | null>(null);
   const [scheduleType, setScheduleType] = useState(initialScheduleType);
   const [serviceDate, setServiceDate] = useState("");
   const [subscriptionStartDate, setSubscriptionStartDate] = useState("");
@@ -75,29 +65,6 @@ export function CustomerBookingForm({
   const requiresNonVegCook = selectedMenuItems.some(
     (item) => item.kind === "dish" && item.dietaryType === "non_vegetarian",
   );
-
-  useEffect(() => {
-    if (!addressId) return;
-
-    let isCurrentAddress = true;
-
-    startLocationTransition(async () => {
-      const result = await searchApprovedCooksForAddress(addressId);
-      if (!isCurrentAddress) return;
-
-      if (result.error) {
-        setLocationError({ addressId, message: result.error });
-        return;
-      }
-
-      setLocationError(null);
-      setLocationCooks({ addressId, cooks: result.cooks ?? [] });
-    });
-
-    return () => {
-      isCurrentAddress = false;
-    };
-  }, [addressId, startLocationTransition]);
 
   function invalidateSearch() {
     setCooks(null);
@@ -241,11 +208,6 @@ export function CustomerBookingForm({
 
   const selectedDuration =
     partySize === null ? null : getBookingDurationMinutes(partySize);
-  const selectedAddress = addresses.find((address) => address.id === addressId);
-  const selectedAddressCooks =
-    locationCooks?.addressId === addressId ? locationCooks.cooks : null;
-  const selectedAddressError =
-    locationError?.addressId === addressId ? locationError.message : null;
   const firstRecurringVisitDate = getFirstRecurringVisitDate(
     subscriptionStartDate,
     selectedWeekdays,
@@ -312,8 +274,6 @@ export function CustomerBookingForm({
               value={addressId}
               onChange={(event) => {
                 invalidateScheduleSearch();
-                setLocationCooks(null);
-                setLocationError(null);
                 setAddressId(event.target.value);
               }}
               className="border-border bg-background focus:border-primary mt-2 w-full rounded-xl border px-4 py-3"
@@ -326,56 +286,6 @@ export function CustomerBookingForm({
               ))}
             </select>
           </div>
-
-          <section
-            aria-labelledby="location-cooks-heading"
-            className="border-border bg-background rounded-2xl border p-5"
-          >
-            <h2 id="location-cooks-heading" className="font-semibold">
-              Approved cooks serving this location
-            </h2>
-            <p className="text-muted-foreground mt-1 text-sm">
-              {selectedAddress
-                ? `Showing cooks serving ${selectedAddress.city}, ${selectedAddress.postal_code}. Availability is checked after you choose a time and group size.`
-                : "Choose a saved address to see cooks serving that location."}
-            </p>
-
-            {selectedAddressError ? (
-              <div
-                role="status"
-                className="border-border bg-muted mt-4 rounded-xl border p-4 text-sm"
-              >
-                <p className="font-semibold">Bookings are opening soon here</p>
-                <p className="text-muted-foreground mt-1 leading-relaxed">
-                  {selectedAddressError}
-                </p>
-              </div>
-            ) : isLocationPending || selectedAddressCooks === null ? (
-              <p role="status" className="text-muted-foreground mt-4 text-sm">
-                Loading approved cooks…
-              </p>
-            ) : selectedAddressCooks.length === 0 ? (
-              <p className="text-muted-foreground mt-4 text-sm">
-                No approved cooks currently serve this location. Try another
-                saved address.
-              </p>
-            ) : (
-              <ul className="divide-border mt-4 divide-y">
-                {selectedAddressCooks.map((cook) => (
-                  <li key={cook.id} className="py-3 first:pt-0 last:pb-0">
-                    <p className="text-foreground font-medium">
-                      {cook.display_name}
-                    </p>
-                    <p className="text-muted-foreground mt-1 text-sm">
-                      {cook.supported_cuisines.length > 0
-                        ? cook.supported_cuisines.join(", ")
-                        : "Cuisines not listed"}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
 
           <fieldset>
             <legend className="text-sm font-bold">

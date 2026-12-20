@@ -42,6 +42,11 @@ pnpm-debug.log*
 # TypeScript build cache
 *.tsbuildinfo
 
+# Tool caches
+.eslintcache
+/.vite/
+
 # Operating-system files
 .DS_Store
 Thumbs.db
+Desktop.ini

@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { ArrowRight, CalendarDays, ChefHat } from "lucide-react";
+import { CalendarDays, ChefHat } from "lucide-react";
 import { PortalShell } from "@/components/portals/portal-shell";
 import { CustomerBookingControls } from "@/components/portals/customer-booking-controls";
 import { listCustomerAddresses } from "@/lib/database/customer-addresses";
@@ -48,25 +47,17 @@ export default async function CustomerBookingsPage() {
 
   return (
     <PortalShell kind="customer" section="bookings">
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-muted-foreground leading-relaxed">
-          Your home-cooking visits and weekly schedules. Cancelled bookings stay
-          here for your records.
-        </p>
-        <Link
-          href="/customer/bookings/new"
-          className="bg-primary text-on-primary inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold"
-        >
-          Find a cook <ArrowRight size={17} aria-hidden="true" />
-        </Link>
-      </div>
+      <p className="text-muted-foreground mt-8 leading-relaxed">
+        Your home-cooking visits and weekly schedules. Cancelled bookings stay
+        here for your records.
+      </p>
 
       {bookings.length === 0 ? (
         <div className="border-border bg-background mt-8 rounded-2xl border border-dashed p-6">
           <p className="font-semibold">No bookings yet</p>
           <p className="text-muted-foreground mt-2 leading-relaxed">
-            Choose a start time and group size to see cooks available for your
-            address.
+            Choose dishes from the menu first. You can then set the schedule and
+            address, and select a cook or let RasoiGo assign one.
           </p>
         </div>
       ) : (

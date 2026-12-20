@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { CustomerBookingForm } from "@/components/portals/customer-booking-form";
 import { PortalShell } from "@/components/portals/portal-shell";
@@ -37,18 +38,14 @@ export default async function NewCustomerBookingPage({
     extraIds: toList(parsedParams.data.extra),
   });
   if (!selectionResult.success) {
-    throw new Error("The booking link contains invalid menu selections.", {
-      cause: selectionResult.error,
-    });
+    redirect("/customer/menu?select-menu=required");
   }
 
   const menuSelection = selectionResult.data;
   const { supabase, userId } = await requireCustomerSession();
   const [addressesResult, meals] = await Promise.all([
     listCustomerAddresses(supabase, userId),
-    menuSelection.dishIds.length > 0 || menuSelection.extraIds.length > 0
-      ? listFoodCatalogue(supabase)
-      : Promise.resolve([]),
+    listFoodCatalogue(supabase),
   ]);
 
   if (addressesResult.error) {

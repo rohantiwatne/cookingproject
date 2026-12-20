@@ -19,12 +19,10 @@ const portalLinks: Record<PortalKind, { label: string; href: string }[]> = {
     "Bookings",
     "Subscriptions",
     "Booking history",
-  ]
-    .map((label) => ({
-      label,
-      href: `/customer/${label.toLowerCase().replaceAll(" ", "-")}`,
-    }))
-    .concat({ label: "Find a cook", href: "/customer/bookings/new" }),
+  ].map((label) => ({
+    label,
+    href: `/customer/${label.toLowerCase().replaceAll(" ", "-")}`,
+  })),
   cook: ["Dashboard", "Schedule"].map((label) => ({
     label,
     href: `/cook/${label.toLowerCase().replaceAll(" ", "-")}`,
@@ -158,8 +156,8 @@ export function PortalShell({
             <div className="border-border bg-background mt-10 rounded-2xl border border-dashed p-6">
               <p className="font-semibold">
                 {kind === "admin"
-                      ? `This ${title.toLowerCase()} workspace is protected.`
-                      : `Manage ${title.toLowerCase()} from this workspace.`}
+                  ? `This ${title.toLowerCase()} workspace is protected.`
+                  : `Manage ${title.toLowerCase()} from this workspace.`}
               </p>
               <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
                 {kind === "admin"
