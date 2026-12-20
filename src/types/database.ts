@@ -172,6 +172,8 @@ export type Database = {
           display_name: string;
           supported_cuisines: string[];
           can_cook_non_veg: boolean;
+          experience_years: number | null;
+          bio: string | null;
           service_postal_codes: string[];
           available_weekdays: number[];
           available_from: string;
@@ -184,6 +186,8 @@ export type Database = {
           display_name: string;
           supported_cuisines: string[];
           can_cook_non_veg?: boolean;
+          experience_years?: number | null;
+          bio?: string | null;
           service_postal_codes: string[];
           available_weekdays: number[];
           available_from: string;
@@ -196,6 +200,8 @@ export type Database = {
           display_name?: string;
           supported_cuisines?: string[];
           can_cook_non_veg?: boolean;
+          experience_years?: number | null;
+          bio?: string | null;
           service_postal_codes?: string[];
           available_weekdays?: number[];
           available_from?: string;
@@ -501,6 +507,22 @@ export type Database = {
       is_booking_service_area_ready: {
         Args: { p_postal_code: string };
         Returns: boolean;
+      };
+      get_customer_cook_profiles: {
+        Args: { p_cook_ids: string[] };
+        Returns: {
+          id: string;
+          display_name: string;
+          supported_cuisines: string[];
+          service_postal_codes: string[];
+          available_weekdays: number[];
+          available_from: string;
+          available_to: string;
+          can_cook_non_veg: boolean;
+          experience_years: number | null;
+          bio: string | null;
+          completed_visits: number;
+        }[];
       };
     };
     Enums: Record<string, never>;

@@ -10,6 +10,14 @@
 /dist/
 /coverage/
 /.turbo/
+*.lcov
+
+# Editor and IDE state
+/.idea/
+/.fleet/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
 
 # Playwright
 /playwright-report/

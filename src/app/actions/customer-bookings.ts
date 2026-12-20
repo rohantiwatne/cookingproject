@@ -19,6 +19,7 @@ import {
   isCustomerBookingChangeAllowed,
 } from "@/lib/customer-booking-management";
 import { requireCustomerSession } from "@/lib/supabase/customer-session";
+import type { Database } from "@/types/database";
 import {
   customerBookingMenuSelectionSchema,
   customerBookingRequestSchema,
@@ -36,10 +37,31 @@ const rescheduleAssignmentSchema = z.object({
   cookId: z.uuid().nullable(),
 });
 
-export type AvailableCookOption = Pick<
-  AvailableCook,
-  "id" | "display_name" | "supported_cuisines"
->;
+export type AvailableCookOption =
+  Database["public"]["Functions"]["get_customer_cook_profiles"]["Returns"][number];
+
+async function getAvailableCookOptions(
+  supabase: Awaited<ReturnType<typeof requireCustomerSession>>["supabase"],
+  cooks: Pick<AvailableCook, "id">[],
+  requiresNonVeg: boolean,
+) {
+  if (cooks.length === 0) return { cooks: [] as AvailableCookOption[] };
+
+  const profileResult = await supabase.rpc("get_customer_cook_profiles", {
+    p_cook_ids: cooks.map((cook) => cook.id),
+  });
+  if (profileResult.error) {
+    return {
+      error: "We couldn't load available cook profiles. Please try again.",
+    };
+  }
+
+  return {
+    cooks: profileResult.data.filter(
+      (cook) => !requiresNonVeg || cook.can_cook_non_veg,
+    ),
+  };
+}
 
 export async function searchAvailableCooks(
   input: unknown,
@@ -65,34 +87,7 @@ export async function searchAvailableCooks(
     return { error: "We couldn't check cook availability. Please try again." };
   }
 
-  const eligibleCooks = requiresNonVeg
-    ? await supabase
-        .from("cook_profiles")
-        .select("id")
-        .eq("is_active", true)
-        .eq("can_cook_non_veg", true)
-        .in(
-          "id",
-          data.map((cook) => cook.id),
-        )
-    : null;
-
-  if (eligibleCooks?.error) {
-    return { error: "We couldn't check cook capabilities. Please try again." };
-  }
-  const eligibleCookIds = eligibleCooks
-    ? new Set(eligibleCooks.data.map((cook) => cook.id))
-    : null;
-
-  return {
-    cooks: data
-      .filter((cook) => !eligibleCookIds || eligibleCookIds.has(cook.id))
-      .map(({ id, display_name, supported_cuisines }) => ({
-        id,
-        display_name,
-        supported_cuisines,
-      })),
-  };
+  return getAvailableCookOptions(supabase, data, requiresNonVeg);
 }
 
 export async function searchApprovedCooksForAddress(
@@ -144,13 +139,7 @@ export async function searchApprovedCooksForAddress(
     };
   }
 
-  return {
-    cooks: data.map(({ id, display_name, supported_cuisines }) => ({
-      id,
-      display_name,
-      supported_cuisines,
-    })),
-  };
+  return getAvailableCookOptions(supabase, data, false);
 }
 
 async function loadEditableBooking(
@@ -300,20 +289,13 @@ export async function searchCooksForReschedule(
     return { error: getBookingChangeError(error) };
   }
 
-  return {
-    cooks: await filterCooksForMenu(
-      supabase,
-      data,
-      editable.booking.selected_items,
-    ).then((cooks) =>
-      cooks.map(({ id, display_name, supported_cuisines }) => ({
-        id,
-        display_name,
-        supported_cuisines,
-      })),
-    ),
-    currentCookId: editable.booking.cook_id,
-  };
+  const options = await getAvailableCookOptions(
+    supabase,
+    data,
+    bookingNeedsNonVeg(editable.booking.selected_items),
+  );
+  if (options.error) return options;
+  return { cooks: options.cooks, currentCookId: editable.booking.cook_id };
 }
 
 function bookingNeedsNonVeg(selectedItems: unknown) {
@@ -327,31 +309,6 @@ function bookingNeedsNonVeg(selectedItems: unknown) {
         item.dietaryType === "non_vegetarian",
     )
   );
-}
-
-async function filterCooksForMenu(
-  supabase: Awaited<ReturnType<typeof requireCustomerSession>>["supabase"],
-  cooks: AvailableCook[],
-  selectedItems: unknown,
-) {
-  if (!bookingNeedsNonVeg(selectedItems)) return cooks;
-
-  const capabilityResult = await supabase
-    .from("cook_profiles")
-    .select("id")
-    .eq("can_cook_non_veg", true)
-    .in(
-      "id",
-      cooks.map((cook) => cook.id),
-    );
-  if (capabilityResult.error) {
-    throw new Error("Unable to check non-vegetarian cook capability.", {
-      cause: capabilityResult.error,
-    });
-  }
-
-  const capableIds = new Set(capabilityResult.data.map((cook) => cook.id));
-  return cooks.filter((cook) => capableIds.has(cook.id));
 }
 
 export async function rescheduleCustomerBooking(
