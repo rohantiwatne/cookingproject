@@ -22,6 +22,19 @@ export function listCustomerAddresses(
     .order("created_at", { ascending: false });
 }
 
+export function getCustomerAddressPostalCode(
+  supabase: CustomerAddressClient,
+  userId: string,
+  addressId: string,
+) {
+  return supabase
+    .from("customer_addresses")
+    .select("postal_code")
+    .eq("user_id", userId)
+    .eq("id", addressId)
+    .maybeSingle();
+}
+
 export function insertCustomerAddress(
   supabase: CustomerAddressClient,
   address: CustomerAddressInput,

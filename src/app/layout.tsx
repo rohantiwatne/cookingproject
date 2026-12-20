@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Manrope } from "next/font/google";
+import { OfflineBanner } from "@/components/layout/offline-banner";
 import "./globals.css";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
@@ -42,6 +43,7 @@ export default function RootLayout({
       <body
         className={`${manrope.variable} ${fraunces.variable} font-sans antialiased`}
       >
+        <OfflineBanner />
         {children}
       </body>
     </html>

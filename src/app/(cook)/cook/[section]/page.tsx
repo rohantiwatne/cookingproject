@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { PortalShell } from "@/components/portals/portal-shell";
+import { requireCookSession } from "@/lib/supabase/cook-session";
 
 const cookSections = new Set([
   "profile",
@@ -19,6 +20,8 @@ export default async function CookSection({
   if (!cookSections.has(section)) {
     notFound();
   }
+
+  await requireCookSession();
 
   return <PortalShell kind="cook" section={section} />;
 }

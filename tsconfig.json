@@ -6,6 +6,7 @@
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
@@ -29,5 +30,10 @@
     "**/*.ts",
     "**/*.tsx"
   ],
-  "exclude": ["node_modules", "playwright-report", "test-results"]
+  "exclude": [
+    "node_modules",
+    "playwright-report",
+    "test-results",
+    "supabase/functions/**"
+  ]
 }

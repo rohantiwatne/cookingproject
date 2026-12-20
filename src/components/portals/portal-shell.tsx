@@ -6,30 +6,26 @@ import {
   LayoutDashboard,
   LogOut,
 } from "lucide-react";
-import { signOutCustomer } from "@/app/actions/customer-sign-out";
+import { signOutPortal } from "@/app/actions/customer-sign-out";
 
 type PortalKind = "customer" | "cook" | "admin";
 
 const portalLinks: Record<PortalKind, { label: string; href: string }[]> = {
   customer: [
     "Dashboard",
+    "Menu",
     "Profile",
     "Addresses",
     "Bookings",
     "Subscriptions",
     "Booking history",
-  ].map((label) => ({
-    label,
-    href: `/customer/${label.toLowerCase().replaceAll(" ", "-")}`,
-  })),
-  cook: [
-    "Dashboard",
-    "Profile",
-    "Skills",
-    "Availability",
-    "Booking requests",
-    "Earnings",
-  ].map((label) => ({
+  ]
+    .map((label) => ({
+      label,
+      href: `/customer/${label.toLowerCase().replaceAll(" ", "-")}`,
+    }))
+    .concat({ label: "Find a cook", href: "/customer/bookings/new" }),
+  cook: ["Dashboard", "Schedule"].map((label) => ({
     label,
     href: `/cook/${label.toLowerCase().replaceAll(" ", "-")}`,
   })),
@@ -51,8 +47,8 @@ const portalLinks: Record<PortalKind, { label: string; href: string }[]> = {
 
 const descriptions: Record<PortalKind, string> = {
   customer: "Your home cooking, all in one place.",
-  cook: "Your work, schedule, and next steps.",
-  admin: "A starting point for platform operations.",
+  cook: "Your cook application, schedule, and upcoming home visits.",
+  admin: "Review cook applications and manage platform operations.",
 };
 
 export function PortalShell({
@@ -67,7 +63,10 @@ export function PortalShell({
   const title = section
     .replaceAll("-", " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
-  const links = portalLinks[kind];
+  const links =
+    kind === "cook" && section === "application-status"
+      ? []
+      : portalLinks[kind];
 
   return (
     <main className="bg-background min-h-screen">
@@ -98,38 +97,44 @@ export function PortalShell({
                     ? "Cook portal"
                     : "Customer portal"}
               </p>
-              <p className="text-muted-foreground text-xs">Local preview</p>
+              <p className="text-muted-foreground text-xs">
+                {kind === "customer"
+                  ? "Customer workspace"
+                  : "Protected workspace"}
+              </p>
             </div>
           </div>
-          <nav
-            aria-label={`${kind} portal navigation`}
-            className="mt-4 flex flex-col gap-1"
-          >
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={link.href.endsWith(section) ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-colors ${link.href.endsWith(section) ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
-              >
-                <LayoutDashboard size={16} aria-hidden="true" /> {link.label}
-              </Link>
-            ))}
-          </nav>
-          {kind === "customer" ? (
-            <form
-              action={signOutCustomer}
-              className="border-border mt-4 border-t pt-4"
+          {links.length > 0 && (
+            <nav
+              aria-label={`${kind} portal navigation`}
+              className="mt-4 flex flex-col gap-1"
             >
-              <button
-                type="submit"
-                className="text-muted-foreground hover:bg-muted hover:text-foreground flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition-colors"
-              >
-                <LogOut size={16} aria-hidden="true" />
-                Sign out
-              </button>
-            </form>
-          ) : null}
+              {links.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={
+                    link.href.endsWith(section) ? "page" : undefined
+                  }
+                  className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-colors ${link.href.endsWith(section) ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                >
+                  <LayoutDashboard size={16} aria-hidden="true" /> {link.label}
+                </Link>
+              ))}
+            </nav>
+          )}
+          <form
+            action={signOutPortal.bind(null, kind)}
+            className="border-border mt-4 border-t pt-4"
+          >
+            <button
+              type="submit"
+              className="text-muted-foreground hover:bg-muted hover:text-foreground flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition-colors"
+            >
+              <LogOut size={16} aria-hidden="true" />
+              Sign out
+            </button>
+          </form>
         </aside>
         <section
           className="border-border bg-card min-h-[440px] rounded-3xl border p-6 sm:p-10"
@@ -144,18 +149,22 @@ export function PortalShell({
           <p className="text-muted-foreground mt-3 max-w-xl leading-relaxed">
             {descriptions[kind]}{" "}
             {kind === "customer"
-              ? "Customer registration and sign-in are available; booking workflows are still being built."
-              : "This Phase 1 layout is a foundation only; accounts and workflows are intentionally not active yet."}
+              ? "Manage your account, saved addresses, and cooking bookings."
+              : kind === "cook"
+                ? "Check your application status, confirmed visits, customer orders, and service addresses."
+                : "Only explicitly allowlisted administrators can access this workspace."}
           </p>
           {children ?? (
             <div className="border-border bg-background mt-10 rounded-2xl border border-dashed p-6">
               <p className="font-semibold">
-                Your {title.toLowerCase()} space is ready to shape.
+                {kind === "admin"
+                      ? `This ${title.toLowerCase()} workspace is protected.`
+                      : `Manage ${title.toLowerCase()} from this workspace.`}
               </p>
               <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-                This screen is an early layout preview and does not show saved
-                account details. Booking and payment features are not active
-                yet.
+                {kind === "admin"
+                  ? "Use Cook verification to review new cook applications."
+                  : "Use the portal navigation to view your available information."}
               </p>
             </div>
           )}

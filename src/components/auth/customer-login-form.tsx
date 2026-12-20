@@ -7,26 +7,84 @@ import {
   signInCustomer,
   type CustomerLoginState,
 } from "@/app/actions/customer-login";
+import { PhoneOtpFlow } from "@/components/auth/phone-otp-flow";
 
 const initialState: CustomerLoginState = {};
-const emptyCredentials = { email: "", password: "" };
+const inputClassName =
+  "border-border bg-background focus:border-primary focus-visible:outline-primary/30 mt-2 min-h-12 w-full rounded-xl border px-4 py-3 text-base outline-none focus-visible:outline-2";
 
-const fieldClassName =
-  "border-border bg-background focus:border-primary focus-visible:outline-primary/30 mt-2 w-full rounded-xl border px-4 py-3 text-base outline-none transition-colors focus-visible:outline-2";
+function LegacyCustomerLogin() {
+  const [state, action, pending] = useActionState(signInCustomer, initialState);
+
+  return (
+    <form
+      action={action}
+      aria-busy={pending}
+      className="mt-8 max-w-lg space-y-5"
+    >
+      {state.message && (
+        <p
+          role="alert"
+          className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-900"
+        >
+          {state.message}
+        </p>
+      )}
+      <div>
+        <label htmlFor="legacy-customer-email" className="text-sm font-bold">
+          Email address
+        </label>
+        <input
+          id="legacy-customer-email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          maxLength={254}
+          required
+          className={inputClassName}
+        />
+      </div>
+      <div>
+        <label htmlFor="legacy-customer-password" className="text-sm font-bold">
+          Password
+        </label>
+        <input
+          id="legacy-customer-password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          maxLength={128}
+          required
+          className={inputClassName}
+        />
+      </div>
+      <button
+        type="submit"
+        disabled={pending}
+        className="bg-primary text-on-primary hover:bg-foreground focus-visible:outline-primary/50 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 py-4 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-70"
+      >
+        {pending ? (
+          <>
+            Signing you in
+            <LoaderCircle
+              size={18}
+              aria-hidden="true"
+              className="animate-spin"
+            />
+          </>
+        ) : (
+          <>
+            Sign in with email
+            <ArrowRight size={18} aria-hidden="true" />
+          </>
+        )}
+      </button>
+    </form>
+  );
+}
 
 export function CustomerLoginForm() {
-  const [credentials, setCredentials] = useState(emptyCredentials);
-  const [state, action, pending] = useActionState(
-    async (previousState: CustomerLoginState, formData: FormData) => {
-      const result = await signInCustomer(previousState, formData);
-      setCredentials((current) => ({ ...current, password: "" }));
-      return result;
-    },
-    initialState,
-  );
-
-  const emailError = state.fieldErrors?.email?.[0];
-  const passwordError = state.fieldErrors?.password?.[0];
+  const [useLegacyLogin, setUseLegacyLogin] = useState(false);
 
   return (
     <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16">
@@ -35,104 +93,26 @@ export function CustomerLoginForm() {
           Welcome back to RasoiGo.
         </h1>
         <p className="text-muted-foreground mt-4 max-w-lg leading-relaxed">
-          Sign in to continue to your customer account.
+          {useLegacyLogin
+            ? "Use your email and password to access an older RasoiGo account."
+            : "Enter your mobile number and we’ll send you a one-time WhatsApp sign-in code."}
         </p>
 
-        <form
-          action={action}
-          aria-busy={pending}
-          className="mt-8 max-w-lg space-y-5"
+        {useLegacyLogin ? (
+          <LegacyCustomerLogin />
+        ) : (
+          <PhoneOtpFlow role="customer" flow="login" />
+        )}
+
+        <button
+          type="button"
+          onClick={() => setUseLegacyLogin((current) => !current)}
+          className="text-primary mt-5 min-h-11 font-bold underline underline-offset-4"
         >
-          {state.message && (
-            <p
-              role="alert"
-              className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-900"
-            >
-              {state.message}
-            </p>
-          )}
-
-          <div>
-            <label htmlFor="email" className="text-sm font-bold">
-              Email address
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              value={credentials.email}
-              required
-              maxLength={254}
-              aria-invalid={Boolean(emailError)}
-              aria-describedby={emailError ? "email-error" : undefined}
-              className={fieldClassName}
-              onChange={(event) =>
-                setCredentials((current) => ({
-                  ...current,
-                  email: event.target.value,
-                }))
-              }
-            />
-            {emailError && (
-              <p id="email-error" className="mt-1 text-sm text-red-800">
-                {emailError}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="password" className="text-sm font-bold">
-              Password
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              value={credentials.password}
-              required
-              maxLength={128}
-              aria-invalid={Boolean(passwordError)}
-              aria-describedby={passwordError ? "password-error" : undefined}
-              className={fieldClassName}
-              onChange={(event) =>
-                setCredentials((current) => ({
-                  ...current,
-                  password: event.target.value,
-                }))
-              }
-            />
-            {passwordError && (
-              <p id="password-error" className="mt-1 text-sm text-red-800">
-                {passwordError}
-              </p>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            disabled={pending}
-            className="bg-primary text-on-primary hover:bg-foreground focus-visible:outline-primary/50 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-70"
-          >
-            {pending ? (
-              <>
-                Signing you in
-                <LoaderCircle
-                  size={18}
-                  aria-hidden="true"
-                  className="animate-spin"
-                />
-              </>
-            ) : (
-              <>
-                Sign in
-                <ArrowRight size={18} aria-hidden="true" />
-              </>
-            )}
-          </button>
-        </form>
-
+          {useLegacyLogin
+            ? "Use a one-time code instead"
+            : "Existing account? Sign in with email and password"}
+        </button>
         <p className="text-muted-foreground mt-5 text-sm">
           New to RasoiGo?{" "}
           <Link
@@ -152,8 +132,8 @@ export function CustomerLoginForm() {
           Your home. Your kitchen. Your cook.
         </h2>
         <p className="text-on-primary-soft mt-5 leading-relaxed">
-          Your customer account is ready when you are. Booking features are
-          still being built.
+          Browse familiar dishes, choose one-time or weekly cooking, then select
+          an available cook or ask RasoiGo to assign one.
         </p>
       </aside>
     </div>

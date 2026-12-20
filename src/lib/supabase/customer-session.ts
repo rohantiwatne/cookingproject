@@ -35,5 +35,18 @@ export async function requireCustomerSession() {
     redirect("/login");
   }
 
+  const { data: customerProfile, error: profileError } = await supabase
+    .from("customer_profiles")
+    .select("user_id")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (profileError) {
+    throw new Error("Unable to verify your customer account.", {
+      cause: profileError,
+    });
+  }
+  if (!customerProfile) redirect("/login?access=denied");
+
   return { supabase, userId };
 }

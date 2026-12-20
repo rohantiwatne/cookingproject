@@ -9,10 +9,12 @@
 /build/
 /dist/
 /coverage/
+/.turbo/
 
 # Playwright
 /playwright-report/
 /test-results/
+/blob-report/
 
 # Local environment variables (keep example templates)
 .env
@@ -20,9 +22,14 @@
 !.env.example
 !.env.*.example
 
+# Local tooling and agent state
+/.impeccable/
+/.copilot/
+
 # Local Supabase state
 /supabase/.branches/
 /supabase/.temp/
+/supabase/.output/
 
 # Vercel
 /.vercel/

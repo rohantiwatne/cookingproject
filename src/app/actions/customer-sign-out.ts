@@ -3,7 +3,16 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export async function signOutCustomer() {
+type PortalAudience = "customer" | "cook" | "admin";
+
+function loginPath(portal: PortalAudience) {
+  if (portal === "cook") return "/cook/login";
+  if (portal === "admin") return "/admin/login";
+  return "/login";
+}
+
+export async function signOutPortal(portal: PortalAudience) {
+  const destination = loginPath(portal);
   const supabase = await createClient();
   let claimsResult;
 
@@ -33,7 +42,7 @@ export async function signOutCustomer() {
   }
 
   if (!claimsResult.data?.claims) {
-    redirect("/login");
+    redirect(destination);
   }
 
   const { error } = await supabase.auth.signOut({ scope: "local" });
@@ -44,5 +53,9 @@ export async function signOutCustomer() {
     );
   }
 
-  redirect("/login");
+  redirect(destination);
+}
+
+export async function signOutCustomer() {
+  return signOutPortal("customer");
 }

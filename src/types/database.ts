@@ -1,3 +1,12 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+export type CatalogueDietaryType = "vegetarian" | "egg" | "non_vegetarian";
+
 export type Database = {
   public: {
     Tables: {
@@ -91,12 +100,407 @@ export type Database = {
         };
         Relationships: [];
       };
+      cook_applications: {
+        Row: {
+          user_id: string;
+          full_name: string;
+          email: string | null;
+          email_verified_at: string | null;
+          phone: string;
+          phone_verified_at: string | null;
+          supported_cuisines: string[];
+          can_cook_non_veg: boolean;
+          service_postal_codes: string[];
+          available_weekdays: number[];
+          available_from: string;
+          available_to: string;
+          experience_years: number | null;
+          bio: string | null;
+          status: string;
+          rejection_reason: string | null;
+          created_at: string;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+        };
+        Insert: {
+          user_id: string;
+          full_name: string;
+          email?: string | null;
+          email_verified_at?: string | null;
+          phone: string;
+          phone_verified_at?: string | null;
+          supported_cuisines: string[];
+          can_cook_non_veg?: boolean;
+          service_postal_codes: string[];
+          available_weekdays: number[];
+          available_from: string;
+          available_to: string;
+          experience_years?: number | null;
+          bio?: string | null;
+          status?: string;
+          rejection_reason?: string | null;
+          created_at?: string;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+        };
+        Update: {
+          user_id?: string;
+          full_name?: string;
+          email?: string | null;
+          email_verified_at?: string | null;
+          phone?: string;
+          phone_verified_at?: string | null;
+          supported_cuisines?: string[];
+          can_cook_non_veg?: boolean;
+          service_postal_codes?: string[];
+          available_weekdays?: number[];
+          available_from?: string;
+          available_to?: string;
+          experience_years?: number | null;
+          bio?: string | null;
+          status?: string;
+          rejection_reason?: string | null;
+          created_at?: string;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+        };
+        Relationships: [];
+      };
+      cook_profiles: {
+        Row: {
+          id: string;
+          display_name: string;
+          supported_cuisines: string[];
+          can_cook_non_veg: boolean;
+          service_postal_codes: string[];
+          available_weekdays: number[];
+          available_from: string;
+          available_to: string;
+          is_active: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          display_name: string;
+          supported_cuisines: string[];
+          can_cook_non_veg?: boolean;
+          service_postal_codes: string[];
+          available_weekdays: number[];
+          available_from: string;
+          available_to: string;
+          is_active?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          display_name?: string;
+          supported_cuisines?: string[];
+          can_cook_non_veg?: boolean;
+          service_postal_codes?: string[];
+          available_weekdays?: number[];
+          available_from?: string;
+          available_to?: string;
+          is_active?: boolean;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      customer_bookings: {
+        Row: {
+          id: string;
+          customer_id: string;
+          address_id: string;
+          cook_id: string;
+          cook_name: string;
+          cuisine: string | null;
+          party_size: number | null;
+          schedule_type: string;
+          service_date: string | null;
+          subscription_start_date: string | null;
+          weekdays: number[] | null;
+          start_time: string;
+          end_time: string;
+          assignment_mode: string;
+          selected_items: Json;
+          status: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          customer_id?: string;
+          address_id: string;
+          cook_id: string;
+          cook_name: string;
+          cuisine: string | null;
+          party_size?: number | null;
+          schedule_type: string;
+          service_date?: string | null;
+          subscription_start_date?: string | null;
+          weekdays?: number[] | null;
+          start_time: string;
+          end_time: string;
+          assignment_mode: string;
+          selected_items?: Json;
+          status?: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          customer_id?: string;
+          address_id?: string;
+          cook_id?: string;
+          cook_name?: string;
+          cuisine?: string | null;
+          party_size?: number | null;
+          schedule_type?: string;
+          service_date?: string | null;
+          subscription_start_date?: string | null;
+          weekdays?: number[] | null;
+          start_time?: string;
+          end_time?: string;
+          assignment_mode?: string;
+          selected_items?: Json;
+          status?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      catalogue_meals: {
+        Row: {
+          id: string;
+          name: string;
+          sort_order: number;
+          is_active: boolean;
+        };
+        Insert: {
+          id: string;
+          name: string;
+          sort_order: number;
+          is_active?: boolean;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          sort_order?: number;
+          is_active?: boolean;
+        };
+        Relationships: [];
+      };
+      catalogue_subcategories: {
+        Row: {
+          id: string;
+          meal_id: string;
+          name: string;
+          sort_order: number;
+          is_active: boolean;
+        };
+        Insert: {
+          id?: string;
+          meal_id: string;
+          name: string;
+          sort_order: number;
+          is_active?: boolean;
+        };
+        Update: {
+          id?: string;
+          meal_id?: string;
+          name?: string;
+          sort_order?: number;
+          is_active?: boolean;
+        };
+        Relationships: [];
+      };
+      catalogue_dishes: {
+        Row: {
+          id: string;
+          name: string;
+          normalized_name: string;
+          dietary_type: CatalogueDietaryType;
+          is_active: boolean;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          dietary_type: CatalogueDietaryType;
+          is_active?: boolean;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          dietary_type?: CatalogueDietaryType;
+          is_active?: boolean;
+        };
+        Relationships: [];
+      };
+      catalogue_meal_dishes: {
+        Row: {
+          subcategory_id: string;
+          dish_id: string;
+          is_active: boolean;
+        };
+        Insert: {
+          subcategory_id: string;
+          dish_id: string;
+          is_active?: boolean;
+        };
+        Update: {
+          subcategory_id?: string;
+          dish_id?: string;
+          is_active?: boolean;
+        };
+        Relationships: [];
+      };
+      catalogue_extras: {
+        Row: {
+          id: string;
+          meal_id: string;
+          name: string;
+          normalized_name: string;
+          is_active: boolean;
+        };
+        Insert: {
+          id?: string;
+          meal_id: string;
+          name: string;
+          is_active?: boolean;
+        };
+        Update: {
+          id?: string;
+          meal_id?: string;
+          name?: string;
+          is_active?: boolean;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
       set_default_customer_address: {
         Args: { address_id: string };
         Returns: undefined;
+      };
+      find_available_cooks: {
+        Args: {
+          p_address_id: string;
+          p_cuisine: string | null;
+          p_schedule_type: string;
+          p_service_date: string | null;
+          p_subscription_start_date: string | null;
+          p_weekdays: number[] | null;
+          p_start_time: string;
+          p_end_time: string;
+        };
+        Returns: {
+          id: string;
+          display_name: string;
+          supported_cuisines: string[];
+          service_postal_codes: string[];
+          available_weekdays: number[];
+          available_from: string;
+          available_to: string;
+        }[];
+      };
+      create_customer_booking: {
+        Args: {
+          p_address_id: string;
+          p_cuisine: string | null;
+          p_schedule_type: string;
+          p_service_date: string | null;
+          p_weekdays: number[] | null;
+          p_start_time: string;
+          p_end_time: string;
+          p_assignment_mode: string;
+          p_cook_id?: string | null;
+        };
+        Returns: string;
+      };
+      create_customer_booking_with_menu: {
+        Args: {
+          p_address_id: string;
+          p_cuisine: string | null;
+          p_schedule_type: string;
+          p_service_date: string | null;
+          p_weekdays: number[] | null;
+          p_start_time: string;
+          p_end_time: string;
+          p_assignment_mode: string;
+          p_cook_id: string | null;
+          p_selected_dish_ids: string[];
+          p_selected_extra_ids: string[];
+        };
+        Returns: string;
+      };
+      create_customer_booking_with_menu_and_party_size: {
+        Args: {
+          p_address_id: string;
+          p_schedule_type: string;
+          p_service_date: string | null;
+          p_subscription_start_date: string | null;
+          p_weekdays: number[] | null;
+          p_start_time: string;
+          p_assignment_mode: string;
+          p_cook_id: string | null;
+          p_selected_dish_ids: string[];
+          p_selected_extra_ids: string[];
+          p_party_size: number;
+        };
+        Returns: string;
+      };
+      find_available_cooks_for_reschedule: {
+        Args: {
+          p_booking_id: string;
+          p_address_id: string;
+          p_cuisine: string | null;
+          p_schedule_type: string;
+          p_service_date: string | null;
+          p_subscription_start_date: string | null;
+          p_weekdays: number[] | null;
+          p_start_time: string;
+          p_end_time: string;
+        };
+        Returns: {
+          id: string;
+          display_name: string;
+          supported_cuisines: string[];
+          service_postal_codes: string[];
+          available_weekdays: number[];
+          available_from: string;
+          available_to: string;
+        }[];
+      };
+      cancel_customer_booking: {
+        Args: { p_booking_id: string };
+        Returns: string;
+      };
+      reschedule_customer_booking: {
+        Args: {
+          p_booking_id: string;
+          p_schedule_type: string;
+          p_service_date: string | null;
+          p_subscription_start_date: string | null;
+          p_weekdays: number[] | null;
+          p_start_time: string;
+          p_assignment_mode: string;
+          p_cook_id: string | null;
+        };
+        Returns: string;
+      };
+      sync_food_catalogue: {
+        Args: { p_catalogue: Json };
+        Returns: undefined;
+      };
+      review_cook_application: {
+        Args: {
+          p_user_id: string;
+          p_decision: string;
+          p_reviewer_id: string;
+          p_rejection_reason?: string | null;
+        };
+        Returns: undefined;
+      };
+      is_booking_service_area_ready: {
+        Args: { p_postal_code: string };
+        Returns: boolean;
       };
     };
     Enums: Record<string, never>;

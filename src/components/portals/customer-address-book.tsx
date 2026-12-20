@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { LoaderCircle, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { LoaderCircle, MapPin, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { z } from "zod";
 import {
   addCustomerAddress,
   editCustomerAddress,
@@ -10,9 +11,14 @@ import {
   type CustomerAddressActionState,
 } from "@/app/actions/customer-addresses";
 import type { CustomerAddress } from "@/lib/database/customer-addresses";
+import { addressSuggestionSchema } from "@/lib/geocoding/google";
 import type { CustomerAddressField } from "@/lib/validation/customer-address";
 
 const initialState: CustomerAddressActionState = {};
+const reverseGeocodeResponseSchema = z.object({
+  data: addressSuggestionSchema,
+});
+const reverseGeocodeErrorSchema = z.object({ error: z.string() });
 const emptyValues: AddressFormValues = {
   label: "",
   addressLine1: "",
@@ -82,6 +88,19 @@ const fields: {
 
 type AddressFormValues = Record<CustomerAddressField, string>;
 
+function geolocationErrorMessage(error: GeolocationPositionError) {
+  switch (error.code) {
+    case error.PERMISSION_DENIED:
+      return "Location permission was denied. Allow access in your browser or enter the address manually.";
+    case error.POSITION_UNAVAILABLE:
+      return "Your location is unavailable right now. You can enter the address manually.";
+    case error.TIMEOUT:
+      return "Finding your location took too long. Please try again or enter it manually.";
+    default:
+      return "We couldn't access your location. You can enter the address manually.";
+  }
+}
+
 function valuesFromAddress(address: CustomerAddress): AddressFormValues {
   return {
     label: address.label,
@@ -130,11 +149,168 @@ function AddressForm({ address }: { address?: CustomerAddress }) {
     },
     initialState,
   );
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationNotice, setLocationNotice] = useState<{
+    status: "success" | "error";
+    message: string;
+  } | null>(null);
   const formId = address ? `address-${address.id}` : "new-address";
+
+  async function fillAddressFromLocation(latitude: number, longitude: number) {
+    try {
+      let response: Response;
+      try {
+        response = await fetch("/api/geocode/reverse", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ latitude, longitude }),
+          signal: AbortSignal.timeout(15_000),
+        });
+      } catch (error) {
+        if (
+          error instanceof TypeError ||
+          (error instanceof Error &&
+            (error.name === "AbortError" || error.name === "TimeoutError"))
+        ) {
+          setLocationNotice({
+            status: "error",
+            message: "Location lookup is unavailable. Please try again.",
+          });
+          return;
+        }
+        throw error;
+      }
+
+      let payload: unknown;
+      try {
+        payload = await response.json();
+      } catch (error) {
+        if (error instanceof SyntaxError || error instanceof TypeError) {
+          setLocationNotice({
+            status: "error",
+            message: "Location lookup returned an invalid response.",
+          });
+          return;
+        }
+        throw error;
+      }
+
+      if (!response.ok) {
+        const errorResult = reverseGeocodeErrorSchema.safeParse(payload);
+        setLocationNotice({
+          status: "error",
+          message: errorResult.success
+            ? errorResult.data.error
+            : "Google Maps couldn't identify an address. You can enter it manually.",
+        });
+        return;
+      }
+
+      const result = reverseGeocodeResponseSchema.safeParse(payload);
+      if (!result.success) {
+        setLocationNotice({
+          status: "error",
+          message: "Location lookup returned an invalid address.",
+        });
+        return;
+      }
+
+      setValues((current) => ({
+        ...current,
+        addressLine1: result.data.data.addressLine1 || current.addressLine1,
+        addressLine2: result.data.data.addressLine2 || current.addressLine2,
+        city: result.data.data.city || current.city,
+        state: result.data.data.state || current.state,
+        postalCode: result.data.data.postalCode || current.postalCode,
+      }));
+      setLocationNotice({
+        status: "success",
+        message:
+          "Google Maps suggestion found. Review it and fill in anything missing.",
+      });
+    } finally {
+      setIsLocating(false);
+    }
+  }
+
+  function useCurrentLocation() {
+    setLocationNotice(null);
+    if (!navigator.geolocation) {
+      setLocationNotice({
+        status: "error",
+        message:
+          "Location isn't supported by this browser. You can enter the address manually.",
+      });
+      return;
+    }
+
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        void fillAddressFromLocation(coords.latitude, coords.longitude);
+      },
+      (error) => {
+        setIsLocating(false);
+        setLocationNotice({
+          status: "error",
+          message: geolocationErrorMessage(error),
+        });
+      },
+      { enableHighAccuracy: false, maximumAge: 30_000, timeout: 12_000 },
+    );
+  }
 
   return (
     <form action={action} aria-busy={pending} className="mt-5 space-y-5">
       <ActionMessage state={state} />
+      <div className="space-y-2">
+        <button
+          type="button"
+          onClick={useCurrentLocation}
+          disabled={pending || isLocating}
+          className="border-primary text-primary hover:bg-muted focus-visible:outline-primary/50 inline-flex items-center justify-center gap-2 rounded-full border px-5 py-3 font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-70"
+        >
+          {isLocating ? (
+            <>
+              Finding your address
+              <LoaderCircle
+                size={18}
+                aria-hidden="true"
+                className="animate-spin"
+              />
+            </>
+          ) : (
+            <>
+              Use current location
+              <MapPin size={18} aria-hidden="true" />
+            </>
+          )}
+        </button>
+        <p className="text-muted-foreground text-sm leading-relaxed">
+          Your coordinates are sent to Google Maps to suggest an address. Review
+          and edit the details before saving.
+        </p>
+        {locationNotice && (
+          <p
+            role={locationNotice.status === "error" ? "alert" : "status"}
+            className={`text-sm leading-relaxed ${
+              locationNotice.status === "error"
+                ? "text-red-800"
+                : "rounded-xl border border-[#dadce0] bg-[#f8f9fa] p-3 text-[#3c4043]"
+            }`}
+          >
+            {locationNotice.message}
+            {locationNotice.status === "success" && (
+              <span
+                translate="no"
+                className="notranslate ml-2 inline-block text-[14px] font-normal whitespace-nowrap text-[#5e5e5e]"
+              >
+                Google Maps
+              </span>
+            )}
+          </p>
+        )}
+      </div>
       <div className="grid gap-5 sm:grid-cols-2">
         {fields.map((field) => {
           const fieldId = `${formId}-${field.name}`;
@@ -277,7 +453,7 @@ function AddressCard({ address }: { address: CustomerAddress }) {
               </form>
             )}
             <details>
-              <summary className="text-primary hover:text-foreground cursor-pointer text-sm font-bold underline underline-offset-4">
+              <summary className="text-primary hover:text-foreground min-h-11 cursor-pointer items-center py-2 text-sm font-bold underline underline-offset-4">
                 Edit
               </summary>
               <AddressForm address={address} />

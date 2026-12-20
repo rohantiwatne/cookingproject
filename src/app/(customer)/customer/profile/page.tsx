@@ -23,10 +23,10 @@ export default async function CustomerProfilePage() {
     redirect("/login");
   }
 
-  const email = claimsData?.claims?.email;
-  if (typeof email !== "string") {
-    throw new Error("The signed-in customer account does not have an email.");
-  }
+  const email =
+    typeof claimsData?.claims?.email === "string"
+      ? claimsData.claims.email
+      : null;
 
   const { data: profile, error } = await supabase
     .from("customer_profiles")

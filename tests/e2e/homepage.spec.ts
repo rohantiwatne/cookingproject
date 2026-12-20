@@ -17,7 +17,7 @@ test("home page introduces RasoiGo and links to core pages", async ({
   ).toBeVisible();
 });
 
-test("customer registration page collects account details", async ({
+test("customer registration page collects name and mobile number", async ({
   page,
 }) => {
   await page.goto("/register");
@@ -28,22 +28,45 @@ test("customer registration page collects account details", async ({
     }),
   ).toBeVisible();
   await expect(page.getByLabel("Your name")).toBeVisible();
-  await expect(page.getByLabel("Email address")).toBeVisible();
-  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Confirm password")).toBeVisible();
+  await expect(page.getByLabel("Mobile number")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Continue with WhatsApp" }),
+  ).toBeVisible();
 });
 
-test("customer sign-in page collects credentials", async ({ page }) => {
+test("customer sign-in page defaults to phone OTP and keeps legacy sign-in", async ({
+  page,
+}) => {
   await page.goto("/login");
 
   await expect(
     page.getByRole("heading", { name: "Welcome back to RasoiGo." }),
   ).toBeVisible();
+  await expect(page.getByLabel("Mobile number")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Send WhatsApp code" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Email address")).toHaveCount(0);
+  await page
+    .getByRole("button", {
+      name: "Existing account? Sign in with email and password",
+    })
+    .click();
   await expect(page.getByLabel("Email address")).toBeVisible();
   await expect(page.getByLabel("Password")).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Create an account" }),
   ).toHaveAttribute("href", "/register");
+});
+
+test("cook and admin sign-in pages default to phone OTP", async ({ page }) => {
+  for (const route of ["/cook/login", "/admin/login"]) {
+    await page.goto(route);
+    await expect(page.getByLabel("Mobile number")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Send WhatsApp code" }),
+    ).toBeVisible();
+  }
 });
 
 test("anonymous visitors are redirected from customer routes to sign-in", async ({
@@ -56,7 +79,13 @@ test("anonymous visitors are redirected from customer routes to sign-in", async 
     page.getByRole("heading", { name: "Welcome back to RasoiGo." }),
   ).toBeVisible();
 
-  for (const route of ["/customer/profile", "/customer/addresses"]) {
+  for (const route of [
+    "/customer/profile",
+    "/customer/addresses",
+    "/customer/menu",
+    "/customer/bookings",
+    "/customer/bookings/new",
+  ]) {
     await page.goto(route);
     await expect(page).toHaveURL(/\/login$/);
   }

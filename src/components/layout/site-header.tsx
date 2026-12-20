@@ -1,18 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 
 const links = [
   { label: "How it works", href: "/how-it-works" },
   { label: "Our services", href: "/services" },
+  { label: "Food catalogue", href: "/menu" },
   { label: "Pricing", href: "/pricing" },
   { label: "About", href: "/about" },
+  { label: "For cooks", href: "/become-a-cook" },
 ];
 
 export function SiteHeader() {
   const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    function closeMenu(event: KeyboardEvent) {
+      if (event.key === "Escape") setIsOpen(false);
+    }
+
+    window.addEventListener("keydown", closeMenu);
+    return () => window.removeEventListener("keydown", closeMenu);
+  }, [isOpen]);
 
   return (
     <header className="border-border/70 bg-background/95 relative z-20 border-b">

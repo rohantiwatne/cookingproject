@@ -6,6 +6,7 @@ import { CustomerLoginForm } from "@/components/auth/customer-login-form";
 import { CustomerRegistrationForm } from "@/components/auth/customer-registration-form";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { formatIndianRupees, servicePricing } from "@/lib/pricing";
 
 const pages = {
   "how-it-works": {
@@ -36,12 +37,12 @@ const pages = {
     title: "Clear plans, shaped around your home.",
     eyebrow: "Pricing",
     description:
-      "Your needs and schedule are unique. Tell us what you have in mind and we’ll help you understand the available options before you decide.",
+      "Straightforward launch prices for one-time, weekly, and monthly home-cooking support. You provide the groceries; your cook prepares the food at home.",
     points: [
-      "Discuss your schedule and household needs",
-      "Understand the service scope up front",
-      "You provide the groceries",
-      "No commitment before you know the details",
+      "No food-delivery or packaging charges",
+      "You choose and provide the groceries",
+      "Launch prices shown before booking",
+      "Payments will be enabled in a later release",
     ],
   },
   about: {
@@ -69,34 +70,34 @@ const pages = {
     ],
   },
   "become-a-cook": {
-    title: "Your skills belong at the heart of a home.",
+    title: "Bring your cooking skills to RasoiGo.",
     eyebrow: "For cooks",
     description:
-      "Meet households looking for a skilled cook in their own kitchen. Share your experience and the kind of work that suits you.",
+      "Apply to join RasoiGo by sharing your experience, cuisines, service areas, and weekly availability. Your profile stays inactive until an administrator reviews it.",
     points: [
-      "Work in a household’s own kitchen",
-      "Bring your cooking experience to the table",
-      "Explore managed or independent opportunities",
-      "Start with a conversation about your availability",
+      "Submit your cooking experience and preferred cuisines",
+      "Tell us which PIN codes and days you can serve",
+      "Wait for an administrator to review your application",
+      "After approval, sign in to see bookings and addresses",
     ],
   },
   login: {
     title: "Welcome back to RasoiGo.",
     eyebrow: "Login",
-    description: "Sign in to continue to your RasoiGo customer account.",
+    description: "Sign in with a one-time code sent to your WhatsApp.",
     points: [
-      "Use the email and password from your customer registration",
-      "Your account details are stored securely",
-      "Booking features are still being built",
+      "Sign in with your verified mobile number",
+      "Use a one-time code sent to your WhatsApp",
+      "Manage addresses and cooking bookings after signing in",
     ],
   },
   register: {
     title: "Let’s find what works for your home.",
     eyebrow: "Get started",
     description:
-      "Create a RasoiGo customer account to get started. Phone and home details can be added later.",
+      "Create a RasoiGo account with your name and mobile number. Verify your number with a one-time code.",
     points: [
-      "Create an account with your name and email",
+      "Sign in securely with a code sent to your WhatsApp",
       "Groceries stay in your hands",
       "RasoiGo is starting in Pune",
     ],
@@ -171,16 +172,49 @@ export default async function MarketingPage({
               {page.description}
             </p>
             <Link
-              href="/contact"
+              href={
+                slug === "become-a-cook"
+                  ? "/cook/register"
+                  : slug === "contact"
+                    ? "/menu"
+                    : slug === "pricing"
+                      ? "/register"
+                      : "/contact"
+              }
               className="bg-primary text-primary-foreground mt-8 inline-flex items-center gap-2 rounded-full px-6 py-4 font-bold"
             >
-              {slug === "become-a-cook" ? "Get in touch" : "Talk to us"}{" "}
+              {slug === "become-a-cook"
+                ? "Apply as a cook"
+                : slug === "contact"
+                  ? "Browse the menu"
+                  : slug === "pricing"
+                    ? "Get started"
+                    : "Talk to us"}{" "}
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
+            {slug === "pricing" && (
+              <p className="text-muted-foreground mt-4 text-sm">
+                Prices shown are service launch offers. Groceries are not
+                included and payments are not collected yet.
+              </p>
+            )}
+            {slug === "become-a-cook" && (
+              <p className="text-muted-foreground mt-5 text-sm">
+                Already applied?{" "}
+                <Link
+                  href="/cook/login"
+                  className="text-primary font-bold underline underline-offset-4"
+                >
+                  Sign in to check your status
+                </Link>
+              </p>
+            )}
           </div>
           <div className="border-border bg-card rounded-[2rem] border p-7 sm:p-10">
             <p className="text-primary text-sm font-bold">
-              The RasoiGo difference
+              {slug === "pricing"
+                ? "Every plan includes"
+                : "The RasoiGo difference"}
             </p>
             <ul className="mt-6 flex flex-col gap-5">
               {page.points.map((point) => (
@@ -197,6 +231,64 @@ export default async function MarketingPage({
             </ul>
           </div>
         </div>
+        {slug === "pricing" && (
+          <section aria-labelledby="launch-pricing-heading" className="mt-16">
+            <div className="max-w-2xl">
+              <p className="text-accent text-xs font-bold tracking-[0.18em] uppercase">
+                Launch offers
+              </p>
+              <h2
+                id="launch-pricing-heading"
+                className="mt-3 font-serif text-4xl"
+              >
+                Simple pricing for the way you cook.
+              </h2>
+            </div>
+            <ul className="mt-8 grid gap-4 lg:grid-cols-3">
+              {Object.values(servicePricing).map((plan, index) => (
+                <li key={plan.name}>
+                  <article
+                    className={`h-full rounded-2xl border p-6 sm:p-7 ${
+                      index === 2
+                        ? "border-primary bg-muted"
+                        : "border-border bg-card"
+                    }`}
+                  >
+                    <p className="text-accent text-sm font-bold">{plan.name}</p>
+                    <p className="text-muted-foreground mt-3 min-h-12 text-sm leading-relaxed">
+                      {plan.description}
+                    </p>
+                    <p className="mt-6">
+                      <span className="text-muted-foreground text-lg line-through">
+                        {formatIndianRupees(plan.originalPrice)}
+                      </span>
+                      <span className="text-foreground ml-3 font-serif text-4xl">
+                        {formatIndianRupees(plan.launchPrice)}
+                      </span>
+                    </p>
+                    <p className="text-primary mt-2 text-sm font-semibold">
+                      Launch price · groceries excluded
+                    </p>
+                    <Link
+                      href="/register"
+                      className={`mt-7 inline-flex min-h-11 items-center justify-center rounded-full px-5 font-bold ${
+                        index === 2
+                          ? "bg-primary text-primary-foreground"
+                          : "border-primary text-primary border"
+                      }`}
+                    >
+                      Get started
+                    </Link>
+                  </article>
+                </li>
+              ))}
+            </ul>
+            <p className="text-muted-foreground mt-5 text-sm leading-relaxed">
+              Monthly plans will be offered from the customer portal when
+              monthly scheduling is enabled. Current payments are unavailable.
+            </p>
+          </section>
+        )}
       </main>
       <SiteFooter />
     </>

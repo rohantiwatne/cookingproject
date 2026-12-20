@@ -17,7 +17,7 @@ export function CustomerProfileForm({
   email,
 }: {
   initialFullName: string;
-  email: string;
+  email: string | null;
 }) {
   const [fullName, setFullName] = useState(initialFullName);
   const [state, action, pending] = useActionState(
@@ -29,7 +29,7 @@ export function CustomerProfileForm({
   return (
     <div className="mt-8 max-w-lg">
       <p className="text-muted-foreground leading-relaxed">
-        Keep the name on your customer account up to date.
+        Review your name, then continue to your customer dashboard.
       </p>
 
       <form action={action} aria-busy={pending} className="mt-6 space-y-5">
@@ -72,22 +72,24 @@ export function CustomerProfileForm({
         </div>
 
         <div>
-          <label htmlFor="email" className="text-sm font-bold">
-            Email address
+          <label htmlFor="sign-in-method" className="text-sm font-bold">
+            {email ? "Email address" : "Sign-in method"}
           </label>
           <input
-            id="email"
-            type="email"
-            value={email}
+            id="sign-in-method"
+            type={email ? "email" : "text"}
+            value={email ?? "Mobile number"}
             readOnly
-            aria-describedby="email-note"
+            aria-describedby="sign-in-method-note"
             className={`${fieldClassName} bg-muted text-muted-foreground`}
           />
           <p
-            id="email-note"
+            id="sign-in-method-note"
             className="text-muted-foreground mt-1 text-sm leading-relaxed"
           >
-            This email is used to sign in and can’t be changed here.
+            {email
+              ? "This email is used to sign in and can’t be changed here."
+              : "You sign in with a one-time code sent to your WhatsApp."}
           </p>
         </div>
 

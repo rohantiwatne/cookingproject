@@ -82,5 +82,32 @@ export async function signInCustomer(
     };
   }
 
+  const { data: customerProfile, error: profileError } = await supabase
+    .from("customer_profiles")
+    .select("user_id")
+    .eq("user_id", result.data.user.id)
+    .maybeSingle();
+
+  if (profileError) {
+    throw new Error("Unable to verify your customer account.", {
+      cause: profileError,
+    });
+  }
+
+  if (!customerProfile) {
+    const { error: signOutError } = await supabase.auth.signOut({
+      scope: "local",
+    });
+    if (signOutError) {
+      throw new Error("Unable to close this non-customer session.", {
+        cause: signOutError,
+      });
+    }
+    return {
+      message:
+        "This account is not a customer account. Use the sign-in page for your portal.",
+    };
+  }
+
   redirect("/customer/dashboard");
 }
