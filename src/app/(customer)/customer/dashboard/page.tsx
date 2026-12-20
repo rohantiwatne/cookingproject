@@ -12,7 +12,6 @@ import { listCustomerAddresses } from "@/lib/database/customer-addresses";
 import { listCustomerBookings } from "@/lib/database/customer-bookings";
 import { getNextCookVisit } from "@/lib/cook-schedule";
 import { requireCustomerSession } from "@/lib/supabase/customer-session";
-import { bookingMenuItemsSnapshotSchema } from "@/lib/validation/customer-booking";
 
 const weekdayNames = [
   "",
@@ -95,7 +94,6 @@ export default async function CustomerDashboard() {
     )
     .sort((left, right) => left.visit.startAt - right.visit.startAt);
   const nextBooking = upcoming[0];
-  const recentBookings = bookings.slice(0, 3);
   const defaultAddress =
     addresses.find((address) => address.is_default) ?? addresses[0];
 
@@ -290,51 +288,6 @@ export default async function CustomerDashboard() {
           </Link>
         </div>
       </section>
-
-      {recentBookings.length > 0 && (
-        <section className="mt-8" aria-labelledby="recent-bookings-heading">
-          <h2 id="recent-bookings-heading" className="font-serif text-2xl">
-            Recent bookings
-          </h2>
-          <ul className="divide-border border-border mt-4 divide-y rounded-2xl border">
-            {recentBookings.map((booking) => {
-              const menuItems = bookingMenuItemsSnapshotSchema.parse(
-                booking.selected_items,
-              );
-              return (
-                <li
-                  key={booking.id}
-                  className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div>
-                    <p className="font-semibold">{booking.cook_name}</p>
-                    <p className="text-muted-foreground mt-1 text-sm">
-                      {booking.schedule_type === "recurring"
-                        ? "Recurring weekly"
-                        : booking.service_date}{" "}
-                      · {booking.start_time.slice(0, 5)} IST
-                    </p>
-                    {menuItems.length > 0 && (
-                      <p className="text-muted-foreground mt-1 line-clamp-1 text-sm">
-                        {menuItems.map((item) => item.name).join(", ")}
-                      </p>
-                    )}
-                  </div>
-                  <span
-                    className={`w-fit rounded-full px-3 py-1.5 text-xs font-bold ${
-                      booking.status === "confirmed"
-                        ? "bg-muted text-primary"
-                        : "bg-background text-muted-foreground"
-                    }`}
-                  >
-                    {booking.status}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
     </PortalShell>
   );
 }

@@ -3,6 +3,7 @@ import { PortalShell } from "@/components/portals/portal-shell";
 import { CustomerBookingControls } from "@/components/portals/customer-booking-controls";
 import { listCustomerAddresses } from "@/lib/database/customer-addresses";
 import { listCustomerBookings } from "@/lib/database/customer-bookings";
+import { getNextCookVisit } from "@/lib/cook-schedule";
 import { isCustomerBookingChangeAllowed } from "@/lib/customer-booking-management";
 import { requireCustomerSession } from "@/lib/supabase/customer-session";
 import { bookingMenuItemsSnapshotSchema } from "@/lib/validation/customer-booking";
@@ -18,7 +19,17 @@ const weekdayNames = [
   "Sunday",
 ];
 
-export default async function CustomerBookingsPage() {
+export default async function CustomerBookingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const requestedView =
+    typeof params.view === "string" ? params.view : "active";
+  const view = ["active", "subscriptions", "history"].includes(requestedView)
+    ? requestedView
+    : "active";
   const { supabase, userId } = await requireCustomerSession();
   const [bookingsResult, addressesResult] = await Promise.all([
     listCustomerBookings(supabase, userId),
@@ -42,22 +53,68 @@ export default async function CustomerBookingsPage() {
       `${address.label} · ${address.city} ${address.postal_code}`,
     ]),
   );
-  const bookings = bookingsResult.data ?? [];
   const now = new Date();
+  const bookings = (bookingsResult.data ?? []).filter((booking) => {
+    if (view === "subscriptions") {
+      return (
+        booking.status === "confirmed" && booking.schedule_type === "recurring"
+      );
+    }
+    if (view === "history") {
+      return (
+        booking.status === "cancelled" ||
+        (booking.schedule_type === "one_time" &&
+          getNextCookVisit(booking, now) === null)
+      );
+    }
+    return (
+      booking.status === "confirmed" && getNextCookVisit(booking, now) !== null
+    );
+  });
 
   return (
     <PortalShell kind="customer" section="bookings">
       <p className="text-muted-foreground mt-8 leading-relaxed">
-        Your home-cooking visits and weekly schedules. Cancelled bookings stay
-        here for your records.
+        Manage upcoming visits, weekly subscriptions, and past bookings from one
+        place.
       </p>
+      <nav
+        aria-label="Booking views"
+        className="bg-muted mt-5 inline-flex max-w-full gap-1 overflow-x-auto rounded-xl p-1"
+      >
+        {[
+          { id: "active", label: "Active" },
+          { id: "subscriptions", label: "Subscriptions" },
+          { id: "history", label: "History" },
+        ].map((tab) => (
+          <a
+            key={tab.id}
+            href={`/customer/bookings${tab.id === "active" ? "" : `?view=${tab.id}`}`}
+            aria-current={view === tab.id ? "page" : undefined}
+            className={`min-h-11 rounded-lg px-4 py-2.5 text-sm font-bold whitespace-nowrap ${
+              view === tab.id
+                ? "bg-background text-primary shadow-sm"
+                : "text-muted-foreground"
+            }`}
+          >
+            {tab.label}
+          </a>
+        ))}
+      </nav>
 
       {bookings.length === 0 ? (
         <div className="border-border bg-background mt-8 rounded-2xl border border-dashed p-6">
-          <p className="font-semibold">No bookings yet</p>
+          <p className="font-semibold">
+            {view === "history"
+              ? "No booking history"
+              : view === "subscriptions"
+                ? "No active subscriptions"
+                : "No active bookings"}
+          </p>
           <p className="text-muted-foreground mt-2 leading-relaxed">
-            Choose dishes from the menu first. You can then set the schedule and
-            address, and select a cook or let RasoiGo assign one.
+            {view === "history"
+              ? "Completed and cancelled visits will appear here."
+              : "Choose dishes from the menu to start a new home-cooking booking."}
           </p>
         </div>
       ) : (
@@ -129,7 +186,7 @@ export default async function CustomerBookingsPage() {
                         .join(", ")}
                     </p>
                   )}
-                  {booking.status === "confirmed" && (
+                  {view !== "history" && (
                     <CustomerBookingControls
                       key={`${booking.id}-${booking.service_date ?? booking.weekdays?.join("-") ?? ""}-${booking.start_time}`}
                       booking={booking}

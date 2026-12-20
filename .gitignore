@@ -45,6 +45,11 @@ pnpm-debug.log*
 # Tool caches
 .eslintcache
 /.vite/
+/.cache/
+/.parcel-cache/
+
+# Playwright browser-auth state
+/playwright/.auth/
 
 # Operating-system files
 .DS_Store

@@ -1,28 +1,17 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import {
-  ArrowLeft,
-  CircleUserRound,
-  LayoutDashboard,
-  LogOut,
-} from "lucide-react";
+import { CircleUserRound, LayoutDashboard, LogOut } from "lucide-react";
 import { signOutPortal } from "@/app/actions/customer-sign-out";
 
 type PortalKind = "customer" | "cook" | "admin";
 
 const portalLinks: Record<PortalKind, { label: string; href: string }[]> = {
-  customer: [
-    "Dashboard",
-    "Menu",
-    "Profile",
-    "Addresses",
-    "Bookings",
-    "Subscriptions",
-    "Booking history",
-  ].map((label) => ({
-    label,
-    href: `/customer/${label.toLowerCase().replaceAll(" ", "-")}`,
-  })),
+  customer: ["Dashboard", "Menu", "Profile", "Addresses", "Bookings"].map(
+    (label) => ({
+      label,
+      href: `/customer/${label.toLowerCase().replaceAll(" ", "-")}`,
+    }),
+  ),
   cook: ["Dashboard", "Schedule"].map((label) => ({
     label,
     href: `/cook/${label.toLowerCase().replaceAll(" ", "-")}`,
@@ -69,15 +58,9 @@ export function PortalShell({
   return (
     <main className="bg-background min-h-screen">
       <header className="border-border bg-card border-b">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-8">
+        <div className="mx-auto flex max-w-7xl items-center px-5 py-4 md:px-8">
           <Link href="/" className="text-xl font-extrabold tracking-tight">
             rasoi<span className="text-accent">go</span>
-          </Link>
-          <Link
-            href="/"
-            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-sm font-semibold"
-          >
-            <ArrowLeft size={16} aria-hidden="true" /> Back to website
           </Link>
         </div>
       </header>

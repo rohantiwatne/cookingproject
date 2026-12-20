@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PortalShell } from "@/components/portals/portal-shell";
 
 const customerSections = new Set([
@@ -18,6 +18,14 @@ export default async function CustomerSection({
 
   if (!customerSections.has(section)) {
     notFound();
+  }
+
+  if (section === "subscriptions") {
+    redirect("/customer/bookings?view=subscriptions");
+  }
+
+  if (section === "booking-history") {
+    redirect("/customer/bookings?view=history");
   }
 
   return <PortalShell kind="customer" section={section} />;
