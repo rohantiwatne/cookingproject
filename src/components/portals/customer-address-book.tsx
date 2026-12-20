@@ -494,16 +494,6 @@ export function CustomerAddressBook({
 }) {
   return (
     <div className="mt-8 max-w-3xl space-y-10">
-      <section aria-labelledby="add-address-heading">
-        <h2 id="add-address-heading" className="font-serif text-2xl">
-          Add an address
-        </h2>
-        <p className="text-muted-foreground mt-2 leading-relaxed">
-          Save a home or workplace for future cooking visits.
-        </p>
-        <AddressForm />
-      </section>
-
       <section aria-labelledby="saved-addresses-heading">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="saved-addresses-heading" className="font-serif text-2xl">
@@ -527,6 +517,26 @@ export function CustomerAddressBook({
             ))}
           </ul>
         )}
+      </section>
+
+      <section
+        aria-labelledby="add-address-heading"
+        className="border-border bg-background rounded-2xl border p-5 sm:p-6"
+      >
+        <div className="flex items-start gap-3">
+          <span className="bg-muted text-primary grid size-10 shrink-0 place-items-center rounded-full">
+            <Plus size={19} aria-hidden="true" />
+          </span>
+          <div>
+            <h2 id="add-address-heading" className="font-serif text-2xl">
+              Add another address
+            </h2>
+            <p className="text-muted-foreground mt-1 leading-relaxed">
+              Save a home or workplace for future cooking visits.
+            </p>
+          </div>
+        </div>
+        <AddressForm />
       </section>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { LoaderCircle, Save } from "lucide-react";
+import { LockKeyhole, LoaderCircle, Save, ShieldCheck } from "lucide-react";
 import {
   updateCustomerProfile,
   type CustomerProfileState,
@@ -27,12 +27,18 @@ export function CustomerProfileForm({
   const fullNameError = state.fieldErrors?.fullName?.[0];
 
   return (
-    <div className="mt-8 max-w-lg">
-      <p className="text-muted-foreground leading-relaxed">
-        Review your name, then continue to your customer dashboard.
-      </p>
-
-      <form action={action} aria-busy={pending} className="mt-6 space-y-5">
+    <div className="mt-8 grid max-w-4xl gap-6 lg:grid-cols-[minmax(0,1fr)_0.7fr]">
+      <form
+        action={action}
+        aria-busy={pending}
+        className="border-border bg-background space-y-5 rounded-2xl border p-5 sm:p-6"
+      >
+        <div>
+          <h2 className="font-serif text-2xl">Account details</h2>
+          <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+            Update the name shown in your bookings.
+          </p>
+        </div>
         {state.message && (
           <p
             role={state.status === "error" ? "alert" : "status"}
@@ -115,6 +121,28 @@ export function CustomerProfileForm({
           )}
         </button>
       </form>
+
+      <aside className="bg-muted h-fit rounded-2xl p-5 sm:p-6">
+        <span className="bg-background text-primary grid size-11 place-items-center rounded-full">
+          <ShieldCheck size={21} aria-hidden="true" />
+        </span>
+        <h2 className="mt-4 font-serif text-2xl">Your account is protected</h2>
+        <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+          Booking access uses your verified mobile number. Cook and support
+          teams never receive your password.
+        </p>
+        <div className="border-border mt-5 flex gap-3 border-t pt-4">
+          <LockKeyhole
+            size={17}
+            className="text-primary mt-0.5 shrink-0"
+            aria-hidden="true"
+          />
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            Sign-in contact details cannot be edited here. Contact support if
+            your mobile number changes.
+          </p>
+        </div>
+      </aside>
     </div>
   );
 }

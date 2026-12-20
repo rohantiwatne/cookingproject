@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CalendarDays, ChefHat } from "lucide-react";
 import { PortalShell } from "@/components/portals/portal-shell";
 import { CustomerBookingControls } from "@/components/portals/customer-booking-controls";
@@ -74,10 +75,18 @@ export default async function CustomerBookingsPage({
 
   return (
     <PortalShell kind="customer" section="bookings">
-      <p className="text-muted-foreground mt-8 leading-relaxed">
-        Manage upcoming visits, weekly subscriptions, and past bookings from one
-        place.
-      </p>
+      <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
+        <p className="text-muted-foreground max-w-2xl leading-relaxed">
+          Manage upcoming visits, weekly subscriptions, and past bookings from
+          one place.
+        </p>
+        <Link
+          href="/customer/menu"
+          className="bg-primary text-primary-foreground inline-flex min-h-11 items-center rounded-full px-5 py-2.5 text-sm font-bold"
+        >
+          Start from menu
+        </Link>
+      </div>
       <nav
         aria-label="Booking views"
         className="bg-muted mt-5 inline-flex max-w-full gap-1 overflow-x-auto rounded-xl p-1"
@@ -87,7 +96,7 @@ export default async function CustomerBookingsPage({
           { id: "subscriptions", label: "Subscriptions" },
           { id: "history", label: "History" },
         ].map((tab) => (
-          <a
+          <Link
             key={tab.id}
             href={`/customer/bookings${tab.id === "active" ? "" : `?view=${tab.id}`}`}
             aria-current={view === tab.id ? "page" : undefined}
@@ -98,7 +107,7 @@ export default async function CustomerBookingsPage({
             }`}
           >
             {tab.label}
-          </a>
+          </Link>
         ))}
       </nav>
 
@@ -138,7 +147,13 @@ export default async function CustomerBookingsPage({
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                       <p className="text-accent text-xs font-bold tracking-wider uppercase">
-                        {booking.status}
+                        {view === "history"
+                          ? booking.status === "cancelled"
+                            ? "Cancelled visit"
+                            : "Completed visit"
+                          : booking.schedule_type === "recurring"
+                            ? "Weekly subscription"
+                            : "Upcoming visit"}
                       </p>
                       <h2 className="mt-2 font-serif text-2xl">
                         {booking.cuisine
@@ -146,7 +161,7 @@ export default async function CustomerBookingsPage({
                           : "Home cooking"}
                       </h2>
                     </div>
-                    <span className="bg-muted text-primary inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold">
+                    <span className="bg-sage-soft text-primary inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold">
                       <ChefHat size={16} aria-hidden="true" />
                       {booking.cook_name}
                     </span>

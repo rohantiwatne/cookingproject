@@ -99,46 +99,73 @@ export default async function CustomerDashboard() {
 
   return (
     <PortalShell kind="customer" section="dashboard">
-      <div className="mt-8 flex flex-wrap items-end justify-between gap-5">
-        <div>
-          <p className="text-muted-foreground">Welcome back,</p>
-          <h2 className="mt-1 font-serif text-3xl">
-            {profileResult.data.full_name}
-          </h2>
-          <p className="text-muted-foreground mt-2 max-w-2xl leading-relaxed">
-            Choose what feels right for your home, then manage visits from one
-            place.
-          </p>
+      <div className="text-primary-foreground relative mt-8 overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#154d38_0%,#1f6b4f_62%,#2e8060_100%)] p-7 shadow-[0_24px_70px_rgba(31,107,79,0.18)] sm:p-9">
+        <span
+          className="pointer-events-none absolute -top-20 -right-20 size-64 rounded-full border border-white/15 bg-white/[0.06]"
+          aria-hidden="true"
+        />
+        <span
+          className="pointer-events-none absolute -bottom-28 -left-16 size-56 rounded-full border border-white/10"
+          aria-hidden="true"
+        />
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-on-primary-subtle text-xs font-bold tracking-[0.18em] uppercase">
+              Welcome back, {profileResult.data.full_name}
+            </p>
+            <h2 className="mt-3 max-w-2xl font-serif text-3xl leading-[1.08] sm:text-5xl">
+              What would feel good at your table today?
+            </h2>
+            <p className="text-on-primary-soft mt-3 max-w-xl leading-relaxed">
+              Choose familiar dishes, schedule a home cook, and keep every visit
+              easy to manage.
+            </p>
+          </div>
+          <Link
+            href="/customer/menu"
+            className="relative inline-flex min-h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-[#c8401f] px-7 py-4 font-extrabold tracking-tight text-white shadow-[0_14px_34px_rgba(91,37,18,0.28),inset_0_1px_0_rgba(255,255,255,0.25)] transition-transform hover:-translate-y-0.5 hover:bg-[#d84a28] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fff3df]"
+          >
+            Choose your menu <ArrowRight size={19} aria-hidden="true" />
+          </Link>
         </div>
-        <Link
-          href="/customer/menu"
-          className="bg-primary text-primary-foreground inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-3 font-bold"
-        >
-          Browse menu <ArrowRight size={17} aria-hidden="true" />
-        </Link>
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <div className="border-border bg-background rounded-2xl border p-5">
-          <CalendarDays className="text-primary" size={21} aria-hidden="true" />
-          <p className="mt-4 font-serif text-3xl">{activeBookings.length}</p>
+        <Link
+          href="/customer/bookings"
+          className="border-border bg-background hover:border-accent rounded-2xl border p-6 shadow-[0_8px_24px_rgba(24,58,60,0.05)] transition-all hover:-translate-y-0.5"
+        >
+          <span className="grid size-10 place-items-center rounded-full bg-[#f9ded7] text-[#c55f4d]">
+            <CalendarDays size={19} aria-hidden="true" />
+          </span>
+          <p className="mt-5 font-serif text-3xl">{activeBookings.length}</p>
           <p className="text-muted-foreground mt-1 text-sm">Active bookings</p>
-        </div>
-        <div className="border-border bg-background rounded-2xl border p-5">
-          <MapPin className="text-primary" size={21} aria-hidden="true" />
-          <p className="mt-4 font-serif text-3xl">{addresses.length}</p>
+        </Link>
+        <Link
+          href="/customer/addresses"
+          className="border-border bg-background hover:border-primary rounded-2xl border p-6 shadow-[0_8px_24px_rgba(24,58,60,0.05)] transition-all hover:-translate-y-0.5"
+        >
+          <span className="text-primary grid size-10 place-items-center rounded-full bg-[#d9efeb]">
+            <MapPin size={19} aria-hidden="true" />
+          </span>
+          <p className="mt-5 font-serif text-3xl">{addresses.length}</p>
           <p className="text-muted-foreground mt-1 text-sm">Saved addresses</p>
-        </div>
-        <div className="border-border bg-background rounded-2xl border p-5">
-          <ChefHat className="text-primary" size={21} aria-hidden="true" />
-          <p className="mt-4 font-serif text-3xl">{upcoming.length}</p>
+        </Link>
+        <Link
+          href="/customer/bookings"
+          className="border-border bg-background hover:border-saffron rounded-2xl border p-6 shadow-[0_8px_24px_rgba(24,58,60,0.05)] transition-all hover:-translate-y-0.5"
+        >
+          <span className="text-primary grid size-10 place-items-center rounded-full bg-[#d8eeec]">
+            <ChefHat size={19} aria-hidden="true" />
+          </span>
+          <p className="mt-5 font-serif text-3xl">{upcoming.length}</p>
           <p className="text-muted-foreground mt-1 text-sm">Upcoming visits</p>
-        </div>
+        </Link>
       </div>
 
       <div className="mt-8 grid gap-5 lg:grid-cols-[1.25fr_0.75fr]">
         <section
-          className="border-border bg-background rounded-2xl border p-5 sm:p-6"
+          className="border-border bg-background rounded-2xl border p-6 shadow-[0_8px_28px_rgba(24,58,60,0.045)] sm:p-7"
           aria-labelledby="next-visit-heading"
         >
           <div className="flex items-center justify-between gap-4">
@@ -198,7 +225,7 @@ export default async function CustomerDashboard() {
         </section>
 
         <section
-          className="border-border bg-background rounded-2xl border p-5 sm:p-6"
+          className="border-border rounded-2xl border bg-[linear-gradient(145deg,#fff9f5_0%,#fbe6df_100%)] p-6 shadow-[0_8px_28px_rgba(24,58,60,0.045)] sm:p-7"
           aria-labelledby="service-address-heading"
         >
           <div className="flex items-center justify-between gap-4">
@@ -250,7 +277,7 @@ export default async function CustomerDashboard() {
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Link
             href="/customer/menu"
-            className="border-border bg-background hover:border-primary group flex items-center gap-4 rounded-2xl border p-5 transition-colors"
+            className="border-border bg-background hover:border-primary hover:bg-sage-soft/25 group flex items-center gap-4 rounded-2xl border p-5 shadow-[0_5px_18px_rgba(24,58,60,0.04)] transition-all hover:-translate-y-0.5"
           >
             <span className="bg-muted text-primary grid size-12 place-items-center rounded-full">
               <ShoppingBasket size={21} aria-hidden="true" />
@@ -269,7 +296,7 @@ export default async function CustomerDashboard() {
           </Link>
           <Link
             href="/customer/bookings"
-            className="border-border bg-background hover:border-primary group flex items-center gap-4 rounded-2xl border p-5 transition-colors"
+            className="border-border bg-background hover:border-accent hover:bg-peach-soft/20 group flex items-center gap-4 rounded-2xl border p-5 shadow-[0_5px_18px_rgba(24,58,60,0.04)] transition-all hover:-translate-y-0.5"
           >
             <span className="bg-muted text-primary grid size-12 place-items-center rounded-full">
               <Utensils size={21} aria-hidden="true" />

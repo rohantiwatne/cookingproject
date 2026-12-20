@@ -2,26 +2,36 @@
 
 :root {
   color-scheme: light;
-  --background: #fbf8f0;
-  --foreground: #22362e;
-  --muted: #e6e0d4;
+  --background: #fff8ec;
+  --foreground: #2b2118;
+  --muted: #eadfcb;
   --muted-foreground: color-mix(in srgb, var(--foreground) 65%, transparent);
-  --primary: #315b45;
+  --primary: #1f6b4f;
   --primary-foreground: var(--background);
-  --accent: #d7804a;
+  --accent: #c8401f;
+  --saffron: #f4a81d;
+  --peach-soft: #f7d8c5;
+  --sage-soft: #dfeadd;
+  --sun-soft: #f6e3b8;
+  --clay-soft: #f3cec3;
   --radius: 1.25rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--background);
+  --color-card: #ffffff;
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
-  --color-border: var(--muted);
+  --color-saffron: var(--saffron);
+  --color-peach-soft: var(--peach-soft);
+  --color-sage-soft: var(--sage-soft);
+  --color-sun-soft: var(--sun-soft);
+  --color-clay-soft: var(--clay-soft);
+  --color-border: #eadfcb;
   --font-sans: var(--font-manrope);
   --font-serif: var(--font-fraunces);
   --radius-xl: var(--radius);
@@ -37,6 +47,20 @@
 
 .text-on-primary-subtle {
   color: color-mix(in srgb, var(--background) 90%, transparent);
+}
+
+.portal-wash {
+  background-image:
+    radial-gradient(
+      circle at 5% 12%,
+      color-mix(in srgb, var(--sun-soft) 55%, transparent) 0,
+      transparent 24rem
+    ),
+    radial-gradient(
+      circle at 96% 84%,
+      color-mix(in srgb, var(--sage-soft) 62%, transparent) 0,
+      transparent 26rem
+    );
 }
 
 * {

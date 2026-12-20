@@ -24,21 +24,34 @@ export default async function CustomerMenuPage({
 
   return (
     <main className="bg-background min-h-screen">
-      <header className="border-border bg-card sticky top-0 z-30 border-b">
-        <div className="mx-auto grid min-h-[68px] max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:min-h-[76px] sm:px-7">
-          <Link
-            href="/customer/dashboard"
-            aria-label="Back to customer dashboard"
-            className="focus-visible:outline-primary text-muted-foreground hover:bg-muted hover:text-foreground justify-self-start rounded-full p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            <ArrowLeft size={23} aria-hidden="true" />
-          </Link>
-          <h1 className="text-center text-xl font-bold sm:text-2xl">Menu</h1>
-          <div className="flex items-center justify-self-end">
+      <header className="border-border/80 bg-card sticky top-0 z-30 border-b backdrop-blur">
+        <div className="mx-auto flex min-h-[68px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:min-h-[76px] sm:px-7">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link
+              href="/customer/dashboard"
+              aria-label="Back to customer dashboard"
+              className="focus-visible:outline-primary text-muted-foreground hover:bg-muted hover:text-foreground shrink-0 rounded-full p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <ArrowLeft size={23} aria-hidden="true" />
+            </Link>
+            <Link href="/customer/dashboard" className="font-extrabold">
+              rasoi<span className="text-accent">go</span>
+            </Link>
+          </div>
+          <h1 className="hidden text-xl font-bold sm:block sm:text-2xl">
+            Menu
+          </h1>
+          <div className="flex shrink-0 items-center">
+            <Link
+              href="/customer/bookings"
+              className="text-primary hidden min-h-11 items-center rounded-full px-3 text-sm font-bold sm:inline-flex"
+            >
+              View bookings
+            </Link>
             <Link
               href="/customer/bookings"
               aria-label="View bookings"
-              className="focus-visible:outline-primary text-muted-foreground hover:bg-muted hover:text-foreground rounded-full p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="focus-visible:outline-primary text-muted-foreground hover:bg-muted hover:text-foreground rounded-full p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:hidden"
             >
               <CalendarDays size={20} aria-hidden="true" />
             </Link>
