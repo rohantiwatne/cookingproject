@@ -64,6 +64,11 @@ lerna-debug.log*
 *.tmp
 *.temp
 *.bak
+*.orig
+*.rej
+*.swp
+*.swo
+*~
 
 # TypeScript build cache
 *.tsbuildinfo

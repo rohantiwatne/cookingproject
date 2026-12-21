@@ -19,7 +19,6 @@ import {
   getBookingEndTime,
   getFirstRecurringVisitDate,
   getTodayInIndia,
-  getTomorrowInIndia,
   type BookingMenuItemSnapshot,
   type CustomerBookingRequest,
 } from "@/lib/validation/customer-booking";
@@ -347,7 +346,7 @@ export function CustomerBookingForm({
               <input
                 id="booking-date"
                 type="date"
-                min={getTomorrowInIndia()}
+                min={getTodayInIndia()}
                 value={serviceDate}
                 onChange={(event) => {
                   invalidateScheduleSearch();

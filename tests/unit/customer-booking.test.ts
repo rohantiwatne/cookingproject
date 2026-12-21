@@ -5,6 +5,7 @@ import {
   customerBookingRequestSchema,
   getBookingDurationMinutes,
   getBookingEndTime,
+  getTodayInIndia,
   getFirstRecurringVisitDate,
 } from "@/lib/validation/customer-booking";
 
@@ -80,6 +81,12 @@ describe("customerBookingRequestSchema", () => {
 });
 
 describe("booking duration", () => {
+  it("returns today's India date for same-day booking inputs", () => {
+    expect(getTodayInIndia(new Date("2030-01-05T20:00:00.000Z"))).toBe(
+      "2030-01-06",
+    );
+  });
+
   it("finds the first selected weekday on or after the series start", () => {
     expect(getFirstRecurringVisitDate("2030-01-01", [1, 3, 5])).toBe(
       "2030-01-02",
