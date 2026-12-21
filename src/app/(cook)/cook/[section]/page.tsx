@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { CookEarnings } from "@/components/portals/cook-earnings";
 import { PortalShell } from "@/components/portals/portal-shell";
 import { requireCookSession } from "@/lib/supabase/cook-session";
 
@@ -22,6 +23,10 @@ export default async function CookSection({
   }
 
   await requireCookSession();
+
+  if (section === "earnings") {
+    return <CookEarnings />;
+  }
 
   return <PortalShell kind="cook" section={section} />;
 }

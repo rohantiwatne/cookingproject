@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
+  Banknote,
   CalendarDays,
   CircleUserRound,
   LayoutDashboard,
@@ -23,10 +24,11 @@ const portalLinks: Record<PortalKind, PortalLink[]> = {
     { label: "Addresses", href: "/customer/addresses", icon: MapPin },
     { label: "Bookings", href: "/customer/bookings", icon: CalendarDays },
   ],
-  cook: ["Dashboard", "Schedule"].map((label) => ({
-    label,
-    href: `/cook/${label.toLowerCase().replaceAll(" ", "-")}`,
-  })),
+  cook: [
+    { label: "Dashboard", href: "/cook/dashboard", icon: LayoutDashboard },
+    { label: "Schedule", href: "/cook/schedule", icon: CalendarDays },
+    { label: "Earnings", href: "/cook/earnings", icon: Banknote },
+  ],
   admin: [
     "Overview",
     "Customers",
@@ -88,7 +90,7 @@ export function PortalShell({
             rasoi<span className="text-accent">go</span>
           </Link>
           <div className="flex items-center gap-2">
-            <span className="bg-muted text-muted-foreground rounded-full px-3 py-1.5 text-xs font-bold tracking-wide uppercase">
+            <span className="bg-sun-soft/70 text-foreground rounded-full px-3 py-1.5 text-xs font-bold tracking-wide uppercase">
               {kind === "customer"
                 ? "Your kitchen"
                 : kind === "cook"
@@ -191,7 +193,9 @@ export function PortalShell({
             {kind === "customer"
               ? (customerDescriptions[section] ?? descriptions[kind])
               : kind === "cook"
-                ? "Check your application status, confirmed visits, customer orders, and service addresses."
+                ? section === "schedule"
+                  ? "Your confirmed visits, customer menus, service addresses, and live visit timers."
+                  : "Prepare for your next visit and keep your confirmed cooking schedule in one place."
                 : "Only explicitly allowlisted administrators can access this workspace."}
           </p>
           {children ?? (

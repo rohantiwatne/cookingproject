@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BadgeCheck, Clock3, ShieldAlert } from "lucide-react";
 import { PortalShell } from "@/components/portals/portal-shell";
 import { requireCookApplicantSession } from "@/lib/supabase/cook-session";
 
@@ -30,16 +31,33 @@ export default async function CookApplicationStatusPage() {
 
   return (
     <PortalShell kind="cook" section="application-status">
-      <div className="border-border bg-background mt-8 max-w-2xl rounded-2xl border p-6 sm:p-8">
-        <p className="text-accent text-sm font-bold capitalize">
-          {application.status}
+      <div className="border-border bg-card mt-8 max-w-3xl rounded-[2rem] border p-6 shadow-[0_16px_50px_rgba(43,33,24,0.07)] sm:p-9">
+        <span
+          className={`grid size-12 place-items-center rounded-full ${
+            application.status === "approved"
+              ? "bg-sage-soft text-primary"
+              : application.status === "rejected"
+                ? "bg-clay-soft text-[#c8401f]"
+                : "bg-sun-soft text-[#9b6500]"
+          }`}
+        >
+          {application.status === "approved" ? (
+            <BadgeCheck size={23} aria-hidden="true" />
+          ) : application.status === "rejected" ? (
+            <ShieldAlert size={23} aria-hidden="true" />
+          ) : (
+            <Clock3 size={23} aria-hidden="true" />
+          )}
+        </span>
+        <p className="text-accent mt-5 text-sm font-bold tracking-wide capitalize">
+          {application.status} application
         </p>
-        <h2 className="mt-3 font-serif text-3xl">{status.title}</h2>
-        <p className="text-muted-foreground mt-3 leading-relaxed">
+        <h2 className="mt-2 font-serif text-3xl sm:text-4xl">{status.title}</h2>
+        <p className="text-muted-foreground mt-3 max-w-2xl leading-relaxed">
           {status.message}
         </p>
         {application.status === "rejected" && application.rejection_reason && (
-          <p className="border-border mt-5 border-t pt-4 leading-relaxed">
+          <p className="border-accent/20 bg-clay-soft/30 mt-5 rounded-xl border p-4 leading-relaxed">
             <span className="font-semibold">Review note:</span>{" "}
             {application.rejection_reason}
           </p>
@@ -51,6 +69,25 @@ export default async function CookApplicationStatusPage() {
           >
             View cook schedule
           </Link>
+        )}
+        {application.status === "pending" && (
+          <div className="border-border mt-7 border-t pt-6">
+            <p className="text-sm font-bold">What happens next?</p>
+            <ol className="text-muted-foreground mt-3 grid gap-3 text-sm sm:grid-cols-3">
+              <li className="bg-background rounded-xl p-4">
+                <span className="text-primary font-bold">1.</span> Admin reviews
+                your details
+              </li>
+              <li className="bg-background rounded-xl p-4">
+                <span className="text-primary font-bold">2.</span> Your profile
+                becomes active
+              </li>
+              <li className="bg-background rounded-xl p-4">
+                <span className="text-primary font-bold">3.</span> Confirmed
+                visits appear here
+              </li>
+            </ol>
+          </div>
         )}
       </div>
     </PortalShell>
