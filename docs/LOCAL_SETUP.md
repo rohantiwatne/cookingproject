@@ -1,6 +1,21 @@
-# Local setup on Windows
+# Local setup
 
 RasoiGo runs locally with Node.js, pnpm, Docker Desktop, and Supabase CLI. No Vercel account, production database, AWS account, or production credential is required.
+
+## One-command setup on macOS or Linux
+
+The repository includes a Bash bootstrap script that detects macOS, Linux, or
+WSL, installs missing prerequisites where supported, prepares local environment
+files, starts Supabase, applies migrations, and launches Next.js:
+
+```bash
+chmod +x scripts/start-app.sh
+./scripts/start-app.sh
+```
+
+On macOS it uses Homebrew and Docker Desktop. On supported Linux distributions it
+uses `apt`, `dnf`, or `yum` and Docker Engine. Installation may request `sudo`
+access. WSL requires Docker Desktop with WSL integration enabled.
 
 ## Prerequisites
 
