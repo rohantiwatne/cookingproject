@@ -426,8 +426,10 @@ export async function createCustomerBooking(
           "That cook is no longer available for this time. Check availability again.",
       };
     }
-    if (error.message.includes("future date")) {
-      return { error: "Choose a future date for a one-time booking." };
+    if (error.message.includes("future start time")) {
+      return {
+        error: "Choose today with a future start time, or select a later date.",
+      };
     }
     return {
       error:

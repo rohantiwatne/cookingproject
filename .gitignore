@@ -30,6 +30,14 @@
 !.env.example
 !.env.*.example
 
+# Local certificates and auth metadata
+*.pem
+*.key
+*.p12
+*.pfx
+.auth/
+/.sessions/
+
 # Local tooling and agent state
 /.impeccable/
 /.copilot/
@@ -56,6 +64,11 @@ lerna-debug.log*
 *.tmp
 *.temp
 *.bak
+*.orig
+*.rej
+*.swp
+*.swo
+*~
 
 # TypeScript build cache
 *.tsbuildinfo

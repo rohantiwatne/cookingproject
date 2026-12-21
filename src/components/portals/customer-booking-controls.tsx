@@ -12,7 +12,6 @@ import type { CustomerBookingForManagement } from "@/lib/database/customer-booki
 import {
   customerBookingScheduleChangeSchema,
   getTodayInIndia,
-  getTomorrowInIndia,
   type CustomerBookingScheduleChange,
 } from "@/lib/validation/customer-booking";
 
@@ -275,7 +274,7 @@ export function CustomerBookingControls({
                 <input
                   id={`reschedule-date-${booking.id}`}
                   type="date"
-                  min={getTomorrowInIndia()}
+                  min={getTodayInIndia()}
                   value={serviceDate}
                   onChange={(event) => {
                     invalidateAvailability();

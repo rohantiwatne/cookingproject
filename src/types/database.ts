@@ -378,6 +378,30 @@ export type Database = {
         };
         Relationships: [];
       };
+      platform_settings: {
+        Row: {
+          key: string;
+          numeric_value: number;
+          description: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          key: string;
+          numeric_value: number;
+          description: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          key?: string;
+          numeric_value?: number;
+          description?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -523,6 +547,10 @@ export type Database = {
           bio: string | null;
           completed_visits: number;
         }[];
+      };
+      update_cook_payout_percentage: {
+        Args: { p_percentage: number; p_updated_by: string };
+        Returns: number;
       };
     };
     Enums: Record<string, never>;

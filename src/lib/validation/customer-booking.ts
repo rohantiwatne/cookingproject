@@ -27,14 +27,6 @@ export function getTodayInIndia(now = new Date()) {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
-export function getTomorrowInIndia(now = new Date()) {
-  const today = getTodayInIndia(now);
-  const [year, month, day] = today.split("-").map(Number);
-  const tomorrow = new Date(Date.UTC(year, month - 1, day + 1));
-
-  return toDateInputValue(tomorrow);
-}
-
 function toDateInputValue(date: Date) {
   return [
     date.getUTCFullYear(),

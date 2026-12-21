@@ -171,27 +171,37 @@ export default async function MarketingPage({
             <p className="text-muted-foreground mt-6 max-w-2xl text-lg leading-relaxed">
               {page.description}
             </p>
-            <Link
-              href={
-                slug === "become-a-cook"
-                  ? "/cook/register"
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href={
+                  slug === "become-a-cook"
+                    ? "/cook/register"
+                    : slug === "contact"
+                      ? "/menu"
+                      : slug === "pricing"
+                        ? "/register"
+                        : "/contact"
+                }
+                className="bg-primary text-primary-foreground inline-flex min-h-12 items-center gap-2 rounded-full px-6 py-4 font-bold"
+              >
+                {slug === "become-a-cook"
+                  ? "Apply as a cook"
                   : slug === "contact"
-                    ? "/menu"
+                    ? "Browse the menu"
                     : slug === "pricing"
-                      ? "/register"
-                      : "/contact"
-              }
-              className="bg-primary text-primary-foreground mt-8 inline-flex items-center gap-2 rounded-full px-6 py-4 font-bold"
-            >
-              {slug === "become-a-cook"
-                ? "Apply as a cook"
-                : slug === "contact"
-                  ? "Browse the menu"
-                  : slug === "pricing"
-                    ? "Get started"
-                    : "Talk to us"}{" "}
-              <ArrowRight size={17} aria-hidden="true" />
-            </Link>
+                      ? "Get started"
+                      : "Talk to us"}{" "}
+                <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+              {slug === "become-a-cook" && (
+                <Link
+                  href="/cook/login"
+                  className="border-primary text-primary bg-card hover:bg-muted inline-flex min-h-12 items-center gap-2 rounded-full border px-6 py-4 font-bold transition-colors"
+                >
+                  Cook sign in
+                </Link>
+              )}
+            </div>
             {slug === "pricing" && (
               <p className="text-muted-foreground mt-4 text-sm">
                 Prices shown are service launch offers. Groceries are not
@@ -199,14 +209,9 @@ export default async function MarketingPage({
               </p>
             )}
             {slug === "become-a-cook" && (
-              <p className="text-muted-foreground mt-5 text-sm">
-                Already applied?{" "}
-                <Link
-                  href="/cook/login"
-                  className="text-primary font-bold underline underline-offset-4"
-                >
-                  Sign in to check your status
-                </Link>
+              <p className="text-muted-foreground mt-4 text-sm">
+                Applied already? Sign in with your verified mobile number to
+                check approval and open your schedule.
               </p>
             )}
           </div>

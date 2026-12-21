@@ -17,7 +17,7 @@ export default async function CookSchedulePage() {
     <PortalShell kind="cook" section="schedule">
       <p className="text-muted-foreground mt-8 max-w-2xl leading-relaxed">
         Confirmed visits include the household’s selected menu, cooking address,
-        service time, and a live timer.
+        service time, and a live timer. Review each visit before travelling.
       </p>
       <CookSchedule bookings={scheduleResult.data ?? []} />
     </PortalShell>
