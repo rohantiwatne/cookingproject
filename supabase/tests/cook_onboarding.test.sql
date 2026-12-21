@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(17);
+select plan(18);
 
 insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at)
 values
@@ -207,6 +207,17 @@ select is(
   ),
   'Onboarding Test Cook',
   'Approval creates an active profile from submitted details'
+);
+
+select ok(
+  (
+    select experience_years = 4
+      and bio = 'Test application'
+      and not can_cook_non_veg
+    from public.cook_profiles
+    where id = 'f5000000-0000-4000-8000-000000000001'
+  ),
+  'Approval copies safe public profile details from the application'
 );
 
 select is(

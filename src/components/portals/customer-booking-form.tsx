@@ -1,24 +1,24 @@
 "use client";
 
-import { useEffect, useState, useTransition, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarDays, ChefHat, CircleCheck, LoaderCircle } from "lucide-react";
+import { BadgeCheck, CalendarDays, ChefHat, LoaderCircle } from "lucide-react";
 import {
   createCustomerBooking,
-  searchApprovedCooksForAddress,
   searchAvailableCooks,
   type AvailableCookOption,
 } from "@/app/actions/customer-bookings";
 import type { CustomerAddress } from "@/lib/database/customer-addresses";
 import { formatIndianRupees, getBookingPricing } from "@/lib/pricing";
+import { BookingReviewSummary } from "@/components/portals/booking-review-summary";
 import {
   bookingPartySizeOptions,
   customerBookingRequestSchema,
   getBookingDurationMinutes,
+  getBookingEndTime,
   getFirstRecurringVisitDate,
   getTodayInIndia,
-  getTomorrowInIndia,
   type BookingMenuItemSnapshot,
   type CustomerBookingRequest,
 } from "@/lib/validation/customer-booking";
@@ -50,16 +50,7 @@ export function CustomerBookingForm({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [isLocationPending, startLocationTransition] = useTransition();
   const [addressId, setAddressId] = useState(addresses[0]?.id ?? "");
-  const [locationCooks, setLocationCooks] = useState<{
-    addressId: string;
-    cooks: AvailableCookOption[];
-  } | null>(null);
-  const [locationError, setLocationError] = useState<{
-    addressId: string;
-    message: string;
-  } | null>(null);
   const [scheduleType, setScheduleType] = useState(initialScheduleType);
   const [serviceDate, setServiceDate] = useState("");
   const [subscriptionStartDate, setSubscriptionStartDate] = useState("");
@@ -72,37 +63,16 @@ export function CustomerBookingForm({
     useState<AssignmentMode>("choose");
   const [cookId, setCookId] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  const [isReviewing, setIsReviewing] = useState(false);
   const requiresNonVegCook = selectedMenuItems.some(
     (item) => item.kind === "dish" && item.dietaryType === "non_vegetarian",
   );
-
-  useEffect(() => {
-    if (!addressId) return;
-
-    let isCurrentAddress = true;
-
-    startLocationTransition(async () => {
-      const result = await searchApprovedCooksForAddress(addressId);
-      if (!isCurrentAddress) return;
-
-      if (result.error) {
-        setLocationError({ addressId, message: result.error });
-        return;
-      }
-
-      setLocationError(null);
-      setLocationCooks({ addressId, cooks: result.cooks ?? [] });
-    });
-
-    return () => {
-      isCurrentAddress = false;
-    };
-  }, [addressId, startLocationTransition]);
 
   function invalidateSearch() {
     setCooks(null);
     setCookId("");
     setNotice(null);
+    setIsReviewing(false);
   }
 
   function invalidateScheduleSearch() {
@@ -241,16 +211,15 @@ export function CustomerBookingForm({
 
   const selectedDuration =
     partySize === null ? null : getBookingDurationMinutes(partySize);
-  const selectedAddress = addresses.find((address) => address.id === addressId);
-  const selectedAddressCooks =
-    locationCooks?.addressId === addressId ? locationCooks.cooks : null;
-  const selectedAddressError =
-    locationError?.addressId === addressId ? locationError.message : null;
   const firstRecurringVisitDate = getFirstRecurringVisitDate(
     subscriptionStartDate,
     selectedWeekdays,
   );
   const bookingPricing = getBookingPricing(scheduleType);
+  const selectedAddress = addresses.find((address) => address.id === addressId);
+  const selectedCook = cooks?.find((cook) => cook.id === cookId) ?? null;
+  const selectedEndTime =
+    partySize === null ? null : getBookingEndTime(startTime, partySize);
 
   if (addresses.length === 0) {
     return (
@@ -312,8 +281,6 @@ export function CustomerBookingForm({
               value={addressId}
               onChange={(event) => {
                 invalidateScheduleSearch();
-                setLocationCooks(null);
-                setLocationError(null);
                 setAddressId(event.target.value);
               }}
               className="border-border bg-background focus:border-primary mt-2 w-full rounded-xl border px-4 py-3"
@@ -326,56 +293,6 @@ export function CustomerBookingForm({
               ))}
             </select>
           </div>
-
-          <section
-            aria-labelledby="location-cooks-heading"
-            className="border-border bg-background rounded-2xl border p-5"
-          >
-            <h2 id="location-cooks-heading" className="font-semibold">
-              Approved cooks serving this location
-            </h2>
-            <p className="text-muted-foreground mt-1 text-sm">
-              {selectedAddress
-                ? `Showing cooks serving ${selectedAddress.city}, ${selectedAddress.postal_code}. Availability is checked after you choose a time and group size.`
-                : "Choose a saved address to see cooks serving that location."}
-            </p>
-
-            {selectedAddressError ? (
-              <div
-                role="status"
-                className="border-border bg-muted mt-4 rounded-xl border p-4 text-sm"
-              >
-                <p className="font-semibold">Bookings are opening soon here</p>
-                <p className="text-muted-foreground mt-1 leading-relaxed">
-                  {selectedAddressError}
-                </p>
-              </div>
-            ) : isLocationPending || selectedAddressCooks === null ? (
-              <p role="status" className="text-muted-foreground mt-4 text-sm">
-                Loading approved cooks…
-              </p>
-            ) : selectedAddressCooks.length === 0 ? (
-              <p className="text-muted-foreground mt-4 text-sm">
-                No approved cooks currently serve this location. Try another
-                saved address.
-              </p>
-            ) : (
-              <ul className="divide-border mt-4 divide-y">
-                {selectedAddressCooks.map((cook) => (
-                  <li key={cook.id} className="py-3 first:pt-0 last:pb-0">
-                    <p className="text-foreground font-medium">
-                      {cook.display_name}
-                    </p>
-                    <p className="text-muted-foreground mt-1 text-sm">
-                      {cook.supported_cuisines.length > 0
-                        ? cook.supported_cuisines.join(", ")
-                        : "Cuisines not listed"}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
 
           <fieldset>
             <legend className="text-sm font-bold">
@@ -429,7 +346,7 @@ export function CustomerBookingForm({
               <input
                 id="booking-date"
                 type="date"
-                min={getTomorrowInIndia()}
+                min={getTodayInIndia()}
                 value={serviceDate}
                 onChange={(event) => {
                   invalidateScheduleSearch();
@@ -639,7 +556,10 @@ export function CustomerBookingForm({
                 name="assignmentMode"
                 value="choose"
                 checked={assignmentMode === "choose"}
-                onChange={() => setAssignmentMode("choose")}
+                onChange={() => {
+                  setAssignmentMode("choose");
+                  setIsReviewing(false);
+                }}
                 className="accent-primary"
               />
               <span className="ml-3 font-bold">I&apos;ll choose a cook</span>
@@ -657,7 +577,11 @@ export function CustomerBookingForm({
                 name="assignmentMode"
                 value="auto"
                 checked={assignmentMode === "auto"}
-                onChange={() => setAssignmentMode("auto")}
+                onChange={() => {
+                  setAssignmentMode("auto");
+                  setCookId("");
+                  setIsReviewing(false);
+                }}
                 className="accent-primary"
               />
               <span className="ml-3 font-bold">Auto-assign a cook</span>
@@ -671,61 +595,129 @@ export function CustomerBookingForm({
             <fieldset className="mt-6 space-y-3">
               <legend className="font-bold">Available cooks</legend>
               {cooks.map((cook) => (
-                <label
+                <article
                   key={cook.id}
-                  className={`border-border flex cursor-pointer items-start gap-3 rounded-2xl border p-5 ${
+                  className={`border-border rounded-2xl border p-4 sm:p-5 ${
                     cookId === cook.id ? "border-primary bg-muted" : ""
                   }`}
                 >
-                  <input
-                    type="radio"
-                    name="cookId"
-                    value={cook.id}
-                    checked={cookId === cook.id}
-                    onChange={() => setCookId(cook.id)}
-                    className="accent-primary mt-1"
-                  />
-                  <span>
-                    <span className="block font-bold">{cook.display_name}</span>
-                    <span className="text-muted-foreground mt-1 block text-sm">
-                      Cuisines: {cook.supported_cuisines.join(", ")}
+                  <label className="flex cursor-pointer items-start gap-3">
+                    <input
+                      type="radio"
+                      name="cookId"
+                      value={cook.id}
+                      checked={cookId === cook.id}
+                      onChange={() => {
+                        setCookId(cook.id);
+                        setIsReviewing(false);
+                      }}
+                      className="accent-primary mt-1"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold">{cook.display_name}</span>
+                        <span className="text-primary inline-flex items-center gap-1 text-xs font-bold">
+                          <BadgeCheck size={14} aria-hidden="true" />
+                          Verified
+                        </span>
+                      </span>
+                      <span className="text-muted-foreground mt-1 block text-sm leading-relaxed">
+                        {cook.supported_cuisines.join(", ")}
+                        {" · "}
+                        {cook.can_cook_non_veg
+                          ? "Veg and non-veg"
+                          : "Vegetarian"}
+                      </span>
+                      <span className="text-muted-foreground mt-2 block text-sm">
+                        {cook.experience_years === null
+                          ? "Experience not provided"
+                          : `${cook.experience_years} ${
+                              cook.experience_years === 1 ? "year" : "years"
+                            } experience`}
+                        {" · "}
+                        {cook.completed_visits} completed{" "}
+                        {cook.completed_visits === 1 ? "visit" : "visits"}
+                      </span>
                     </span>
-                  </span>
-                </label>
+                  </label>
+                  <details className="border-border mt-3 border-t pt-3">
+                    <summary className="text-primary cursor-pointer text-sm font-bold">
+                      View cook details
+                    </summary>
+                    <div className="text-muted-foreground mt-3 space-y-2 text-sm leading-relaxed">
+                      {cook.bio && <p>{cook.bio}</p>}
+                      <p>
+                        Available {cook.available_from.slice(0, 5)}–
+                        {cook.available_to.slice(0, 5)} IST
+                      </p>
+                      <p>
+                        Service PIN codes:{" "}
+                        {cook.service_postal_codes.join(", ")}
+                      </p>
+                    </div>
+                  </details>
+                </article>
               ))}
             </fieldset>
           )}
 
-          <button
-            type="button"
-            onClick={confirmBooking}
-            disabled={
-              isPending || (assignmentMode === "choose" && cookId.length === 0)
-            }
-            className="bg-primary text-on-primary mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            {isPending ? (
-              <>
-                Confirming booking
-                <LoaderCircle
-                  size={18}
-                  aria-hidden="true"
-                  className="animate-spin"
-                />
-              </>
-            ) : (
-              <>
-                Confirm booking
-                <CircleCheck size={18} aria-hidden="true" />
-              </>
-            )}
-          </button>
+          {!isReviewing && (
+            <button
+              type="button"
+              onClick={() => {
+                if (partySize === null) {
+                  setNotice("Choose how many people will be eating.");
+                  return;
+                }
+                if (assignmentMode === "choose" && !cookId) {
+                  setNotice("Choose a cook or use automatic assignment.");
+                  return;
+                }
+                setNotice(null);
+                setIsReviewing(true);
+              }}
+              disabled={
+                isPending ||
+                (assignmentMode === "choose" && cookId.length === 0)
+              }
+              className="bg-primary text-on-primary mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              Review booking
+              <ChefHat size={18} aria-hidden="true" />
+            </button>
+          )}
           <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
             Your booking is confirmed only after the selected or auto-assigned
             cook is checked and reserved for this time.
           </p>
         </section>
       )}
+
+      {isReviewing &&
+        cooks &&
+        cooks.length > 0 &&
+        selectedAddress &&
+        selectedEndTime &&
+        partySize !== null && (
+          <BookingReviewSummary
+            address={selectedAddress}
+            scheduleType={scheduleType}
+            serviceDate={serviceDate}
+            subscriptionStartDate={subscriptionStartDate}
+            selectedWeekdays={selectedWeekdays}
+            firstRecurringVisitDate={firstRecurringVisitDate}
+            startTime={startTime}
+            endTime={selectedEndTime}
+            partySize={partySize}
+            menuItems={selectedMenuItems}
+            cookName={selectedCook?.display_name ?? null}
+            autoAssigned={assignmentMode === "auto"}
+            pricing={bookingPricing}
+            isPending={isPending}
+            onConfirm={confirmBooking}
+            onEdit={() => setIsReviewing(false)}
+          />
+        )}
 
       {notice && (
         <p

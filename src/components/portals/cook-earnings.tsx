@@ -1,0 +1,129 @@
+import { CalendarCheck, Clock3, IndianRupee } from "lucide-react";
+import { PortalShell } from "@/components/portals/portal-shell";
+import {
+  calculateCookEarnings,
+  formatEarningAmount,
+} from "@/lib/cook-earnings";
+import { requireCookSession } from "@/lib/supabase/cook-session";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export async function CookEarnings() {
+  const { supabase, userId } = await requireCookSession();
+  const admin = createAdminClient();
+  const [settingsResult, bookingsResult] = await Promise.all([
+    admin
+      .from("platform_settings")
+      .select("numeric_value")
+      .eq("key", "cook_payout_percentage")
+      .single(),
+    supabase
+      .from("customer_bookings")
+      .select(
+        "id, customer_id, address_id, cook_id, cook_name, cuisine, party_size, schedule_type, service_date, subscription_start_date, weekdays, start_time, end_time, assignment_mode, selected_items, status, created_at",
+      )
+      .eq("cook_id", userId)
+      .eq("status", "confirmed"),
+  ]);
+
+  if (settingsResult.error) {
+    throw new Error("Unable to load the cook payout setting.", {
+      cause: settingsResult.error,
+    });
+  }
+  if (bookingsResult.error) {
+    throw new Error("Unable to load your earning bookings.", {
+      cause: bookingsResult.error,
+    });
+  }
+
+  const earnings = calculateCookEarnings(
+    bookingsResult.data ?? [],
+    Number(settingsResult.data.numeric_value),
+  );
+
+  return (
+    <PortalShell kind="cook" section="earnings">
+      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <div className="bg-primary text-primary-foreground rounded-2xl p-6">
+          <IndianRupee size={21} aria-hidden="true" />
+          <p className="mt-5 font-serif text-4xl">
+            {formatEarningAmount(earnings.earnedAmount)}
+          </p>
+          <p className="text-on-primary-soft mt-1 text-sm">
+            Earned from completed visits
+          </p>
+        </div>
+        <div className="border-border bg-card rounded-2xl border p-6">
+          <Clock3 className="text-saffron" size={21} aria-hidden="true" />
+          <p className="mt-5 font-serif text-3xl">
+            {formatEarningAmount(earnings.pendingAmount)}
+          </p>
+          <p className="text-muted-foreground mt-1 text-sm">
+            Pending scheduled value
+          </p>
+        </div>
+      </div>
+
+      <p className="bg-sun-soft/45 mt-6 rounded-xl px-4 py-3 text-sm leading-relaxed">
+        Earnings appear after each scheduled visit end time. Amounts are
+        estimates until payments are enabled and settled by admin.
+      </p>
+
+      <section className="mt-8" aria-labelledby="completed-earnings-heading">
+        <div className="flex items-end justify-between gap-4">
+          <h2 id="completed-earnings-heading" className="font-serif text-2xl">
+            Completed visits
+          </h2>
+          <span className="text-muted-foreground text-sm">
+            {earnings.completedVisits}{" "}
+            {earnings.completedVisits === 1 ? "visit" : "visits"}
+          </span>
+        </div>
+
+        {earnings.entries.length === 0 ? (
+          <div className="border-border bg-card mt-4 rounded-2xl border border-dashed p-7 text-center">
+            <span className="bg-sage-soft text-primary mx-auto grid size-12 place-items-center rounded-full">
+              <CalendarCheck size={22} aria-hidden="true" />
+            </span>
+            <p className="mt-4 font-serif text-2xl">No completed visits yet</p>
+            <p className="text-muted-foreground mt-2 text-sm">
+              Completed-visit earnings will appear after the scheduled end time.
+            </p>
+          </div>
+        ) : (
+          <ol className="divide-border border-border mt-4 divide-y rounded-2xl border">
+            {earnings.entries.map((entry) => (
+              <li
+                key={`${entry.bookingId}-${entry.completedAt}`}
+                className="flex flex-wrap items-center justify-between gap-4 p-5"
+              >
+                <div>
+                  <p className="font-semibold">
+                    {entry.scheduleType === "recurring"
+                      ? "Weekly visit"
+                      : "One-time visit"}
+                  </p>
+                  <p className="text-muted-foreground mt-1 text-sm">
+                    Completed{" "}
+                    {new Intl.DateTimeFormat("en-IN", {
+                      dateStyle: "medium",
+                      timeZone: "Asia/Kolkata",
+                    }).format(new Date(`${entry.completedAt}T00:00:00+05:30`))}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="font-serif text-xl font-bold">
+                    {formatEarningAmount(entry.payoutAmount)}
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    Cook earning for this visit
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+    </PortalShell>
+  );
+}

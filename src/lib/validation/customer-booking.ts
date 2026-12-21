@@ -27,14 +27,6 @@ export function getTodayInIndia(now = new Date()) {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
-export function getTomorrowInIndia(now = new Date()) {
-  const today = getTodayInIndia(now);
-  const [year, month, day] = today.split("-").map(Number);
-  const tomorrow = new Date(Date.UTC(year, month - 1, day + 1));
-
-  return toDateInputValue(tomorrow);
-}
-
 function toDateInputValue(date: Date) {
   return [
     date.getUTCFullYear(),
@@ -146,10 +138,15 @@ const uniqueUuidArraySchema = z
     message: "Choose each menu item only once.",
   });
 
-export const customerBookingMenuSelectionSchema = z.object({
-  dishIds: uniqueUuidArraySchema,
-  extraIds: uniqueUuidArraySchema,
-});
+export const customerBookingMenuSelectionSchema = z
+  .object({
+    dishIds: uniqueUuidArraySchema,
+    extraIds: uniqueUuidArraySchema,
+  })
+  .refine(({ dishIds, extraIds }) => dishIds.length + extraIds.length > 0, {
+    message: "Choose at least one dish or extra before creating a booking.",
+    path: ["dishIds"],
+  });
 
 const bookingMenuItemSnapshotSchema = z.discriminatedUnion("kind", [
   z.object({
