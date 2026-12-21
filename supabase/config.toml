@@ -1,0 +1,93 @@
+project_id = "rasoigo"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+
+[db.migrations]
+enabled = true
+schema_paths = []
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql", "./catalogue/seed.sql"]
+
+[realtime]
+enabled = true
+
+[studio]
+enabled = true
+port = 54323
+api_url = "http://127.0.0.1"
+
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://127.0.0.1:3000/**", "http://localhost:3000/**"]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
+max_frequency = "60s"
+otp_length = 6
+otp_expiry = 300
+
+[auth.sms.twilio]
+enabled = true
+account_sid = "placeholder"
+message_service_sid = "placeholder"
+auth_token = "placeholder"
+
+[auth.sms.test_otp]
+919876500001 = "123456"
+919876500002 = "123456"
+919028719200 = "123456"
+918788192628 = "123456"
+919404857754 = "123456"
+918421160046 = "123456"
+917387764512 = "123456"
+919123456789 = "123456"
+919000000101 = "123456"
+919000000102 = "123456"
+919000000103 = "123456"
+919000000104 = "123456"
+919000000105 = "123456"
+919000000106 = "123456"
+919000000107 = "123456"
+919000000108 = "123456"
+919000000109 = "123456"
+
+[auth.rate_limit]
+sms_sent = 30
+token_verifications = 30
+sign_in_sign_ups = 30
+
+[functions.send_sms]
+verify_jwt = false
+
+[auth.hook.send_sms]
+enabled = true
+uri = "http://host.docker.internal:54321/functions/v1/send_sms"
+secrets = "env(SEND_SMS_HOOK_SECRET)"

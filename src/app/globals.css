@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --background: #fff8ec;
+  --foreground: #2b2118;
+  --muted: #eadfcb;
+  --muted-foreground: color-mix(in srgb, var(--foreground) 65%, transparent);
+  --primary: #1f6b4f;
+  --primary-foreground: var(--background);
+  --accent: #c8401f;
+  --saffron: #f4a81d;
+  --peach-soft: #f7d8c5;
+  --sage-soft: #dfeadd;
+  --sun-soft: #f6e3b8;
+  --clay-soft: #f3cec3;
+  --radius: 1.25rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: #ffffff;
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-saffron: var(--saffron);
+  --color-peach-soft: var(--peach-soft);
+  --color-sage-soft: var(--sage-soft);
+  --color-sun-soft: var(--sun-soft);
+  --color-clay-soft: var(--clay-soft);
+  --color-border: #eadfcb;
+  --font-sans: var(--font-manrope);
+  --font-serif: var(--font-fraunces);
+  --radius-xl: var(--radius);
+}
+
+.text-on-primary {
+  color: var(--background);
+}
+
+.text-on-primary-soft {
+  color: color-mix(in srgb, var(--background) 92%, transparent);
+}
+
+.text-on-primary-subtle {
+  color: color-mix(in srgb, var(--background) 90%, transparent);
+}
+
+.portal-wash {
+  background-image:
+    radial-gradient(
+      circle at 5% 12%,
+      color-mix(in srgb, var(--sun-soft) 55%, transparent) 0,
+      transparent 24rem
+    ),
+    radial-gradient(
+      circle at 96% 84%,
+      color-mix(in srgb, var(--sage-soft) 62%, transparent) 0,
+      transparent 26rem
+    );
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-manrope), Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

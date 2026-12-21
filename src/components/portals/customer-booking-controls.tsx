@@ -1,0 +1,467 @@
+"use client";
+
+import { useState, useTransition, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import {
+  cancelCustomerBooking,
+  rescheduleCustomerBooking,
+  searchCooksForReschedule,
+  type AvailableCookOption,
+} from "@/app/actions/customer-bookings";
+import type { CustomerBookingForManagement } from "@/lib/database/customer-bookings";
+import {
+  customerBookingScheduleChangeSchema,
+  getTodayInIndia,
+  type CustomerBookingScheduleChange,
+} from "@/lib/validation/customer-booking";
+
+const weekdays = [
+  { value: 1, label: "Monday" },
+  { value: 2, label: "Tuesday" },
+  { value: 3, label: "Wednesday" },
+  { value: 4, label: "Thursday" },
+  { value: 5, label: "Friday" },
+  { value: 6, label: "Saturday" },
+  { value: 7, label: "Sunday" },
+];
+
+type AssignmentMode = "keep" | "choose" | "auto";
+
+export function CustomerBookingControls({
+  booking,
+  canChange,
+}: {
+  booking: CustomerBookingForManagement;
+  canChange: boolean;
+}) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [isRescheduling, setIsRescheduling] = useState(false);
+  const [confirmingCancellation, setConfirmingCancellation] = useState(false);
+  const [startTime, setStartTime] = useState(booking.start_time.slice(0, 5));
+  const [serviceDate, setServiceDate] = useState(booking.service_date ?? "");
+  const [subscriptionStartDate, setSubscriptionStartDate] = useState(
+    booking.subscription_start_date ?? "",
+  );
+  const [selectedWeekdays, setSelectedWeekdays] = useState(
+    booking.weekdays ?? [],
+  );
+  const [availableCooks, setAvailableCooks] = useState<
+    AvailableCookOption[] | null
+  >(null);
+  const [currentCookAvailable, setCurrentCookAvailable] = useState(false);
+  const [assignmentMode, setAssignmentMode] = useState<AssignmentMode>("keep");
+  const [cookId, setCookId] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
+
+  function getScheduleChange(): CustomerBookingScheduleChange {
+    if (booking.schedule_type === "one_time") {
+      return {
+        scheduleType: "one_time",
+        serviceDate,
+        subscriptionStartDate: null,
+        weekdays: [],
+        startTime,
+      };
+    }
+
+    return {
+      scheduleType: "recurring",
+      serviceDate: null,
+      subscriptionStartDate,
+      weekdays: selectedWeekdays,
+      startTime,
+    };
+  }
+
+  function invalidateAvailability() {
+    setAvailableCooks(null);
+    setCurrentCookAvailable(false);
+    setCookId("");
+    setNotice(null);
+  }
+
+  function checkAvailability(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const parsedSchedule =
+      customerBookingScheduleChangeSchema.safeParse(getScheduleChange());
+
+    if (!parsedSchedule.success) {
+      setNotice(
+        parsedSchedule.error.issues[0]?.message ??
+          "Check the new date, days, and time.",
+      );
+      return;
+    }
+
+    startTransition(async () => {
+      const result = await searchCooksForReschedule(
+        booking.id,
+        parsedSchedule.data,
+      );
+      if (result.error) {
+        setAvailableCooks(null);
+        setNotice(result.error);
+        if (result.error.includes("2 hours")) router.refresh();
+        return;
+      }
+
+      const cooks = result.cooks ?? [];
+      const currentCookIsAvailable = cooks.some(
+        (cook) => cook.id === result.currentCookId,
+      );
+      setAvailableCooks(cooks);
+      setCurrentCookAvailable(currentCookIsAvailable);
+      setAssignmentMode(currentCookIsAvailable ? "keep" : "choose");
+      setCookId("");
+      setNotice(null);
+    });
+  }
+
+  function confirmReschedule() {
+    if (availableCooks === null || availableCooks.length === 0) return;
+    if (assignmentMode === "choose" && !cookId) {
+      setNotice(
+        "Choose a cook for the new time, or select automatic assignment.",
+      );
+      return;
+    }
+
+    const parsedSchedule =
+      customerBookingScheduleChangeSchema.safeParse(getScheduleChange());
+    if (!parsedSchedule.success) {
+      setNotice("Check the new date, days, and time.");
+      return;
+    }
+
+    startTransition(async () => {
+      const result = await rescheduleCustomerBooking(
+        booking.id,
+        parsedSchedule.data,
+        {
+          mode: assignmentMode,
+          cookId: assignmentMode === "choose" ? cookId : null,
+        },
+      );
+
+      if (result.error) {
+        setNotice(result.error);
+        if (result.error.includes("2 hours")) router.refresh();
+        return;
+      }
+
+      setIsRescheduling(false);
+      setAvailableCooks(null);
+      setNotice(null);
+      router.refresh();
+    });
+  }
+
+  function confirmCancellation() {
+    startTransition(async () => {
+      const result = await cancelCustomerBooking(booking.id);
+      if (result.error) {
+        setNotice(result.error);
+        if (result.error.includes("2 hours")) router.refresh();
+        return;
+      }
+
+      router.refresh();
+    });
+  }
+
+  if (!canChange) {
+    return (
+      <p className="text-muted-foreground mt-5 border-t pt-4 text-sm">
+        Changes close 2 hours before the next scheduled visit.
+      </p>
+    );
+  }
+
+  return (
+    <div className="mt-5 border-t pt-4">
+      {notice && (
+        <p role="alert" className="text-destructive mb-4 text-sm">
+          {notice}
+        </p>
+      )}
+
+      <div className="flex flex-wrap gap-3">
+        <button
+          type="button"
+          aria-expanded={isRescheduling}
+          aria-controls={
+            isRescheduling ? `reschedule-${booking.id}` : undefined
+          }
+          onClick={() => {
+            setIsRescheduling((current) => !current);
+            setConfirmingCancellation(false);
+            invalidateAvailability();
+          }}
+          disabled={isPending}
+          className="border-border text-foreground hover:bg-muted focus-visible:outline-primary rounded-full border px-4 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+        >
+          {isRescheduling ? "Close rescheduling" : "Reschedule"}
+        </button>
+        {!confirmingCancellation && (
+          <button
+            type="button"
+            onClick={() => {
+              setConfirmingCancellation(true);
+              setIsRescheduling(false);
+              setNotice(null);
+            }}
+            disabled={isPending}
+            className="text-destructive hover:bg-muted focus-visible:outline-primary rounded-full px-4 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+          >
+            Cancel booking
+          </button>
+        )}
+      </div>
+
+      {confirmingCancellation && (
+        <div
+          role="group"
+          aria-label="Confirm booking cancellation"
+          className="bg-muted mt-4 rounded-xl p-4"
+        >
+          <p className="text-sm font-semibold">
+            Cancel this booking? It will remain in your booking history.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={confirmCancellation}
+              disabled={isPending}
+              className="bg-destructive text-on-primary rounded-full px-4 py-2.5 text-sm font-bold disabled:opacity-60"
+            >
+              {isPending ? "Cancelling…" : "Confirm cancellation"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmingCancellation(false)}
+              disabled={isPending}
+              className="border-border rounded-full border px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
+            >
+              Keep booking
+            </button>
+          </div>
+        </div>
+      )}
+
+      {isRescheduling && (
+        <section
+          id={`reschedule-${booking.id}`}
+          aria-label="Reschedule this booking"
+          className="bg-muted mt-4 rounded-xl p-4 sm:p-5"
+        >
+          <p className="text-muted-foreground text-sm">
+            {booking.schedule_type === "recurring"
+              ? "This changes the whole weekly series."
+              : "Choose a new date and start time."}{" "}
+            Your current cook will stay assigned if available.
+          </p>
+
+          <form onSubmit={checkAvailability} className="mt-4 space-y-4">
+            {booking.schedule_type === "one_time" ? (
+              <div>
+                <label
+                  htmlFor={`reschedule-date-${booking.id}`}
+                  className="text-sm font-semibold"
+                >
+                  New date
+                </label>
+                <input
+                  id={`reschedule-date-${booking.id}`}
+                  type="date"
+                  min={getTodayInIndia()}
+                  value={serviceDate}
+                  onChange={(event) => {
+                    invalidateAvailability();
+                    setServiceDate(event.target.value);
+                  }}
+                  required
+                  className="border-border bg-background mt-2 block w-full rounded-xl border px-4 py-3"
+                />
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div>
+                  <label
+                    htmlFor={`reschedule-start-date-${booking.id}`}
+                    className="text-sm font-semibold"
+                  >
+                    New recurring start date
+                  </label>
+                  <input
+                    id={`reschedule-start-date-${booking.id}`}
+                    type="date"
+                    min={getTodayInIndia()}
+                    value={subscriptionStartDate}
+                    onChange={(event) => {
+                      invalidateAvailability();
+                      setSubscriptionStartDate(event.target.value);
+                    }}
+                    required
+                    className="border-border bg-background mt-2 block w-full rounded-xl border px-4 py-3"
+                  />
+                </div>
+                <fieldset>
+                  <legend className="text-sm font-semibold">
+                    New weekly days
+                  </legend>
+                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {weekdays.map((day) => (
+                      <label
+                        key={day.value}
+                        className="border-border bg-background flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selectedWeekdays.includes(day.value)}
+                          onChange={() => {
+                            invalidateAvailability();
+                            setSelectedWeekdays((current) =>
+                              current.includes(day.value)
+                                ? current.filter((value) => value !== day.value)
+                                : [...current, day.value].sort((a, b) => a - b),
+                            );
+                          }}
+                          className="accent-primary"
+                        />
+                        {day.label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              </div>
+            )}
+
+            <div className="max-w-sm">
+              <label
+                htmlFor={`reschedule-time-${booking.id}`}
+                className="text-sm font-semibold"
+              >
+                New start time
+              </label>
+              <input
+                id={`reschedule-time-${booking.id}`}
+                type="time"
+                value={startTime}
+                onChange={(event) => {
+                  invalidateAvailability();
+                  setStartTime(event.target.value);
+                }}
+                required
+                className="border-border bg-background mt-2 block w-full rounded-xl border px-4 py-3"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isPending}
+              className="bg-primary text-on-primary rounded-full px-5 py-3 text-sm font-bold disabled:opacity-60"
+            >
+              {isPending ? "Please wait…" : "Check availability"}
+            </button>
+          </form>
+
+          {availableCooks !== null && (
+            <div className="border-border mt-5 border-t pt-4">
+              {availableCooks.length === 0 ? (
+                <p className="text-sm">
+                  No cooks are available for this schedule. Try another date or
+                  time.
+                </p>
+              ) : (
+                <>
+                  <fieldset className="space-y-3">
+                    <legend className="font-semibold">
+                      Choose a cook for the new schedule
+                    </legend>
+                    <label className="flex items-start gap-3 text-sm">
+                      <input
+                        type="radio"
+                        name={`assignment-${booking.id}`}
+                        checked={assignmentMode === "keep"}
+                        disabled={!currentCookAvailable}
+                        onChange={() => {
+                          setAssignmentMode("keep");
+                          setCookId("");
+                        }}
+                        className="accent-primary"
+                      />
+                      <span>
+                        Keep {booking.cook_name}
+                        {!currentCookAvailable && " (not available)"}
+                      </span>
+                    </label>
+
+                    <div className="space-y-2">
+                      <label className="flex items-start gap-3 text-sm">
+                        <input
+                          type="radio"
+                          name={`assignment-${booking.id}`}
+                          checked={assignmentMode === "choose"}
+                          onChange={() => setAssignmentMode("choose")}
+                          className="accent-primary"
+                        />
+                        <span>Choose an available cook</span>
+                      </label>
+                      {assignmentMode === "choose" && (
+                        <select
+                          aria-label="Available cook"
+                          value={cookId}
+                          onChange={(event) => setCookId(event.target.value)}
+                          required
+                          className="border-border bg-background ml-7 block w-[calc(100%-1.75rem)] rounded-xl border px-4 py-3"
+                        >
+                          <option value="" disabled>
+                            Select a cook
+                          </option>
+                          {availableCooks.map((cook) => (
+                            <option key={cook.id} value={cook.id}>
+                              {cook.display_name}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
+
+                    <label className="flex items-start gap-3 text-sm">
+                      <input
+                        type="radio"
+                        name={`assignment-${booking.id}`}
+                        checked={assignmentMode === "auto"}
+                        onChange={() => {
+                          setAssignmentMode("auto");
+                          setCookId("");
+                        }}
+                        className="accent-primary"
+                      />
+                      <span>Automatically assign an available cook</span>
+                    </label>
+                  </fieldset>
+
+                  <button
+                    type="button"
+                    onClick={confirmReschedule}
+                    disabled={
+                      isPending ||
+                      availableCooks.length === 0 ||
+                      (assignmentMode === "keep" && !currentCookAvailable) ||
+                      (assignmentMode === "choose" && !cookId)
+                    }
+                    className="bg-primary text-on-primary mt-4 rounded-full px-5 py-3 text-sm font-bold disabled:opacity-60"
+                  >
+                    {isPending ? "Updating booking…" : "Confirm reschedule"}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
